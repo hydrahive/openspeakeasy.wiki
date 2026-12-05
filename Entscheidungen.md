@@ -10,5 +10,6 @@ Jede wichtige Entscheidung bekommt eine kurze Seite mit Datum, Begründung und F
 | [0001](ADR-0001-Keine-festen-Adressen-im-Code) | Keine festen Adressen im Code | 2026-12-05 |
 | [0002](ADR-0002-Go-PostgreSQL-AGPL-3-0-or-later) | Go, PostgreSQL, AGPL-3.0-or-later | 2026-12-05 |
 | [0003](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum) | Ein maßgeblicher Heimserver pro Raum | 2026-12-05 |
+| [0004](ADR-0004-Ereignis-Huelle-Rechtefunktion-und-Echtzeit-Kanal) | Ereignis-Hülle, Rechtefunktion und Echtzeit-Kanal | 2026-12-05 |
 
 Neue Entscheidung: Datei `NNNN-kurztitel.md` anlegen und hier eintragen.

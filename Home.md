@@ -34,7 +34,7 @@ Hier entstehen Anleitungen, sobald die Funktionen existieren, zum Beispiel „Je
 | Seite | Stand |
 |---|---|
 | [Kennungen und Begriffe](Konzepte-Kennungen-und-Begriffe) | aktuell |
-| [Protokoll und Schnittstellen im Überblick](Konzepte-Protokoll-und-Schnittstellen-im-Ueberblick) | Entwurf |
+| [Protokoll und Schnittstellen im Überblick](Konzepte-Protokoll-und-Schnittstellen-im-Ueberblick) | aktuell |
 
 ## Für Mitwirkende
 

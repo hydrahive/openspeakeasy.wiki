@@ -38,3 +38,4 @@
 - [ADR 0001: Keine festen Adressen im Code](ADR-0001-Keine-festen-Adressen-im-Code)
 - [ADR 0002: Go, PostgreSQL, AGPL-3.0-or-later](ADR-0002-Go-PostgreSQL-AGPL-3-0-or-later)
 - [ADR 0003: Ein maßgeblicher Heimserver pro Raum](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum)
+- [ADR 0004: Ereignis-Hülle, Rechtefunktion und Echtzeit-Kanal](ADR-0004-Ereignis-Huelle-Rechtefunktion-und-Echtzeit-Kanal)
