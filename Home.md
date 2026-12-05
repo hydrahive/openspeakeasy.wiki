@@ -5,7 +5,7 @@
 
 shipit-connect ist ein selbst gehosteter Messenger für Coding-Communities: Text, Sprache und später Video, Bildschirmfreigabe, gemeinsamer Editor und Fernhilfe. Jeder Betreiber hostet seinen eigenen Server; langfristig können unabhängige Server Räume teilen.
 
-> **Wo steht das Projekt?** Es ist im Aufbau (Meilenstein M1, Fundament). Heute gibt es: einen startenden Server mit geprüfter Konfiguration, festgeschriebenem Servernamen und drei Schnittstellen. Es gibt **noch keine Clients, keine Konten und keine Nachrichten.** Jede Seite trägt im Kopf ihren Stand; Seiten über Nichtvorhandenes sind als **geplant** gekennzeichnet. Der Gesamtfahrplan steht im [Entwicklungsplan](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md).
+> **Wo steht das Projekt?** Es ist im Aufbau (Meilenstein M1, Scheibe 1 von mehreren). Heute gibt es: einen Server mit geprüfter Konfiguration, festgeschriebenem Servernamen, PostgreSQL-Anbindung, **Konten, Anmeldung und Einladungen** sowie einen **Web-Client** dafür. Es gibt **noch keine Nachrichten, Kanäle und Anrufe.** Jede Seite trägt im Kopf ihren Stand; Seiten über Nichtvorhandenes sind als **geplant** gekennzeichnet. Der Gesamtfahrplan steht im [Entwicklungsplan](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md).
 
 ## Ich betreibe einen Server
 
@@ -20,7 +20,7 @@ shipit-connect ist ein selbst gehosteter Messenger für Coding-Communities: Text
 
 | Client | Seite | Stand |
 |---|---|---|
-| Browser (Desktop) | [Web-Client](Clients-Web-Client-Desktopbrowser) | geplant (M1) |
+| Browser (Desktop) | [Web-Client](Clients-Web-Client-Desktopbrowser) | aktuell (Konten; Nachrichten und Anrufe noch nicht gebaut) |
 | Windows, Linux, macOS | [Desktop-Client](Clients-Desktop-Client-Windows-Linux-macOS) | geplant (M6) |
 | Android, iPhone | [Mobile Clients](Clients-Mobile-Clients-Android-iPhone) | geplant (M9) |
 | Hilfe für fremde Rechner | [Fernhilfe-Helfer](Clients-Fernhilfe-Helfer) | geplant (M6) |

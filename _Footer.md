@@ -1,2 +1,2 @@
 <!-- wiki-sync: erzeugt (nicht von Hand ändern) -->
-Automatisch aus dem Repository erzeugt (Stand: Commit `8d619d0`). Änderungen bitte im Repository vornehmen.
+Automatisch aus dem Repository erzeugt (Stand: Commit `6dfe760`). Änderungen bitte im Repository vornehmen.
