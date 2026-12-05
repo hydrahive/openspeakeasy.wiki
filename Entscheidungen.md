@@ -1,0 +1,14 @@
+<!-- wiki-sync: erzeugt aus docs/adr/README.md (nicht von Hand ändern) -->
+> Diese Seite wird automatisch aus `docs/adr/README.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+
+# Architekturentscheidungen (ADR)
+
+Jede wichtige Entscheidung bekommt eine kurze Seite mit Datum, Begründung und Folgen. Geändert wird nie die alte Seite, sondern eine neue Entscheidung ersetzt sie (die alte bekommt den Vermerk „ersetzt durch …“).
+
+| Nr. | Entscheidung | Datum |
+|---|---|---|
+| [0001](ADR-0001-Keine-festen-Adressen-im-Code) | Keine festen Adressen im Code | 2026-12-05 |
+| [0002](ADR-0002-Go-PostgreSQL-AGPL-3-0-or-later) | Go, PostgreSQL, AGPL-3.0-or-later | 2026-12-05 |
+| [0003](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum) | Ein maßgeblicher Heimserver pro Raum | 2026-12-05 |
+
+Neue Entscheidung: Datei `NNNN-kurztitel.md` anlegen und hier eintragen.

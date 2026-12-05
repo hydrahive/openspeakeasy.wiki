@@ -1,0 +1,40 @@
+<!-- wiki-sync: erzeugt (nicht von Hand ändern) -->
+
+**Handbuch**
+
+- [Startseite](Home)
+
+**Server**
+
+- [Konfigurationsreferenz](Server-Konfigurationsreferenz)
+- [Schnittstellen des Servers](Server-Schnittstellen-des-Servers)
+- [Server betreiben](Server-betreiben)
+- [Server installieren](Server-installieren)
+
+**Clients**
+
+- [Desktop-Client (Windows, Linux, macOS)](Clients-Desktop-Client-Windows-Linux-macOS)
+- [Fernhilfe-Helfer](Clients-Fernhilfe-Helfer)
+- [Mobile Clients (Android, iPhone)](Clients-Mobile-Clients-Android-iPhone)
+- [Web-Client (Desktopbrowser)](Clients-Web-Client-Desktopbrowser)
+
+**Konzepte**
+
+- [Kennungen und Begriffe](Konzepte-Kennungen-und-Begriffe)
+- [Protokoll und Schnittstellen im Überblick](Konzepte-Protokoll-und-Schnittstellen-im-Ueberblick)
+
+**Anleitungen**
+
+- [Anleitungen](Anleitungen)
+
+**Für Mitwirkende**
+
+- [Adressregel – keine festen Adressen im Code](Entwicklung-Adressregel-keine-festen-Adressen-im-Code)
+- [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
+
+**Entscheidungen**
+
+- [Architekturentscheidungen](Entscheidungen)
+- [ADR 0001: Keine festen Adressen im Code](ADR-0001-Keine-festen-Adressen-im-Code)
+- [ADR 0002: Go, PostgreSQL, AGPL-3.0-or-later](ADR-0002-Go-PostgreSQL-AGPL-3-0-or-later)
+- [ADR 0003: Ein maßgeblicher Heimserver pro Raum](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum)
