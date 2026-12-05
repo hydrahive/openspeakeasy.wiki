@@ -12,5 +12,6 @@ Jede wichtige Entscheidung bekommt eine kurze Seite mit Datum, Begründung und F
 | [0003](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum) | Ein maßgeblicher Heimserver pro Raum | 2026-12-05 |
 | [0004](ADR-0004-Ereignis-Huelle-Rechtefunktion-und-Echtzeit-Kanal) | Ereignis-Hülle, Rechtefunktion und Echtzeit-Kanal (Bildung der `event_id` teilweise ersetzt durch 0005) | 2026-12-05 |
 | [0005](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads) | Löschen entfernt den Inhalt, Bearbeiten, Threads | 2026-12-05 |
+| [0006](ADR-0006-Direktnachrichten-Ungelesen-Zaehler-Erwaehnungen) | Direktnachrichten, Ungelesen-Zähler, Erwähnungen | 2026-12-05 |
 
 Neue Entscheidung: Datei `NNNN-kurztitel.md` anlegen und hier eintragen.

@@ -40,3 +40,4 @@
 - [ADR 0003: Ein maßgeblicher Heimserver pro Raum](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum)
 - [ADR 0004: Ereignis-Hülle, Rechtefunktion und Echtzeit-Kanal](ADR-0004-Ereignis-Huelle-Rechtefunktion-und-Echtzeit-Kanal)
 - [ADR 0005: Löschen entfernt den Inhalt, Bearbeiten, Threads](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads)
+- ["ADR 0006: Direktnachrichten, Ungelesen-Zähler, Erwähnungen"](ADR-0006-Direktnachrichten-Ungelesen-Zaehler-Erwaehnungen)
