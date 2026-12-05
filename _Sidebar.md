@@ -29,6 +29,7 @@
 
 **Für Mitwirkende**
 
+- [Abhängigkeiten von Dritten (T15)](Entwicklung-Abhaengigkeiten-von-Dritten-T15)
 - [Adressregel – keine festen Adressen im Code](Entwicklung-Adressregel-keine-festen-Adressen-im-Code)
 - [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
 
@@ -44,3 +45,4 @@
 - ["ADR 0007: Adresse aus der Anfrage (Host-Modus)"](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)
 - ["ADR 0008: Anwesenheit (online / offline)"](ADR-0008-Anwesenheit-online-offline)
 - ["ADR 0009: Anhänge"](ADR-0009-Anhaenge)
+- ["ADR 0010: Eigener Medienserver (SFU) auf Pion"](ADR-0010-Eigener-Medienserver-SFU-auf-Pion)

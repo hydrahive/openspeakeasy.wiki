@@ -16,5 +16,6 @@ Jede wichtige Entscheidung bekommt eine kurze Seite mit Datum, Begründung und F
 | [0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus) | Adresse aus der Anfrage (Host-Modus) | 2026-12-05 |
 | [0008](ADR-0008-Anwesenheit-online-offline) | Anwesenheit (online / offline) | 2026-12-05 |
 | [0009](ADR-0009-Anhaenge) | Anhänge | 2026-12-05 |
+| [0010](ADR-0010-Eigener-Medienserver-SFU-auf-Pion) | Eigener Medienserver (SFU) auf Pion, Anrufverwaltung, Fähigkeits-Token | 2026-12-05 |
 
 Neue Entscheidung: Datei `NNNN-kurztitel.md` anlegen und hier eintragen.

@@ -3,7 +3,7 @@
 
 # Server betreiben
 
-> **Umfang heute (M1, Scheibe 1):** Der Server startet, prüft seine Konfiguration, schreibt seinen Namen fest, verwaltet **Konten, Anmeldungen, Einladungen, Räume und Textnachrichten** in einer PostgreSQL-Datenbank, stellt Nachrichten über einen Echtzeit-Kanal (WebSocket) zu und liefert den [Web-Client](Clients-Web-Client-Desktopbrowser) aus (siehe [Schnittstellen](Server-Schnittstellen-des-Servers)). Anhänge, Anwesenheit und Anrufe sind noch **nicht** gebaut. Die Abschnitte unten beschreiben ausschließlich, was es heute gibt.
+> **Umfang heute (M1):** Der Server startet, prüft seine Konfiguration, schreibt seinen Namen fest, verwaltet **Konten, Anmeldungen, Einladungen, Räume und Textnachrichten** in einer PostgreSQL-Datenbank, stellt Nachrichten über einen Echtzeit-Kanal (WebSocket) zu und liefert den [Web-Client](Clients-Web-Client-Desktopbrowser) aus (siehe [Schnittstellen](Server-Schnittstellen-des-Servers)). Dazu kommen **Anhänge, Anwesenheit und private Sprachgespräche** mit einem eigenen Medienserver (siehe „Medienserver und Anrufe“). Die Abschnitte unten beschreiben ausschließlich, was es heute gibt.
 
 ## Starten und beenden
 
@@ -101,6 +101,38 @@ Der Befehl setzt ein Zufallspasswort und meldet **alle Geräte** des Kontos ab. 
 - **Grenzen je Konto:** höchstens 20 gleichzeitige Echtzeit-Verbindungen. Wer mehr braucht (viele offene Tabs und Geräte), erhält ab der 21. den Fehler 429.
 - **Keine Begrenzung der Sendehäufigkeit.** Das ist vor einem öffentlichen Betrieb zu ergänzen; bis dahin schützt nur die Einladungspflicht.
 
+## Sicherung und Wiederherstellung
+
+Das Skript `deploy/backup/shipit-backup.sh` sichert **alles, was zusammengehört**: die Datenbank (`pg_dump`) und das Datenverzeichnis mit `identity.json` und den Anhängen. Eine Sicherung nur der Datenbank enthält keine Dateien, eine nur des Verzeichnisses keine Zuordnung.
+
+**Sichern:**
+
+```text
+SHIPIT_DATABASE_URL=… SHIPIT_DATA_DIR=… deploy/backup/shipit-backup.sh sichern /var/backups/shipit
+```
+
+Die Einstellungen sind dieselben wie beim Server (am einfachsten lädst du die Datei `/etc/shipit/shipit.env`). Das Skript legt im Zielordner einen Ordner `sicherung-<Datum>-<Uhrzeit>` an, mit `datenbank.dump`, `daten.tar`, `pruefsummen.txt` und `verlauf.txt` (je Raum Zahl der Ereignisse, letzte Position und eine Prüfsumme über alle Ereignis-Kennungen). Es behält die neuesten `SHIPIT_BACKUP_KEEP` Sicherungen (Standard 14). Das Skript braucht `pg_dump`, `pg_restore`, `psql`, `tar`, `sha256sum` und `flock` (Paket `util-linux`). **Es läuft immer nur eine Sicherung je Zielordner:** Startet eine zweite gleichzeitig (zum Beispiel doppelt ausgelöster Zeitgeber), wartet sie, bis die erste fertig ist (Sperrdatei `.sperre` im Zielordner, sie bleibt leer liegen und ist keine Sicherung). Scheitert etwas, bleibt **keine halbe Sicherung** liegen. Die Dateien bekommen die Rechte 0700 und 0600.
+
+**Täglich automatisch (systemd):** Kopiere `shipit-backup.service.example` und `shipit-backup.timer.example` aus `deploy/systemd/` nach `/etc/systemd/system/` (ohne `.example`), das Skript nach `/usr/local/bin/shipit-backup.sh`, lege `/var/backups/shipit` an (Besitzer `shipit`, Rechte 700) und starte `systemctl enable --now shipit-backup.timer`. Der Zeitgeber löst täglich gegen 03:30 aus und holt eine verpasste Sicherung nach dem nächsten Start nach. **Geprüft** ist, dass `systemd-analyze` die Dateien und den Zeitplan akzeptiert. **Nicht geprüft** ist ein tatsächlicher nächtlicher Lauf unter systemd.
+
+**Wiederherstellen** (nur auf eine **frische, leere** Instanz):
+
+```text
+SHIPIT_DATABASE_URL=<neue leere Datenbank> SHIPIT_DATA_DIR=<neues leeres Verzeichnis> deploy/backup/shipit-backup.sh zurueck /var/backups/shipit/sicherung-…
+```
+
+Das Skript prüft zuerst die Prüfsummen und **bricht ab**, wenn die Sicherung beschädigt ist. Es **weigert sich**, in eine Datenbank mit Tabellen oder in ein nicht leeres Verzeichnis zu schreiben: Es überschreibt nie etwas. Danach startest du den Server mit denselben Einstellungen wie zuvor, insbesondere **demselben `SHIPIT_SERVER_NAME`**.
+
+**Was belegt ist (Test T13, mit echter Programmdatei, echter Datenbank und dem echten Skript):** Nach der Wiederherstellung auf einer frischen Instanz gilt dieselbe Anmeldung, der Verlauf ist **Zeile für Zeile gleich** (Position, Typ, Text), eine hochgeladene Datei mit Binärdaten kommt **Byte für Byte** zurück, und `identity.json` stimmt. Ein Neustart des Servers verliert keine Nachricht. Sechs gleichzeitig gestartete Sicherungen enden alle vollständig. Absichtlich eingebaute Fehler im Skript (Verzeichnis nicht gesichert, Prüfsummen nicht geprüft, Schutz vor vollem Ziel entfernt, halbe Sicherung bleibt liegen, Sperre entfernt) lassen den Test scheitern.
+
+**Was nicht belegt ist:**
+
+- Die Wiederherstellung **auf einem anderen Rechner** und mit einer **anderen PostgreSQL-Hauptversion**. Getestet ist dieselbe Version auf demselben Rechner.
+- Die **Dauer** bei großen Datenmengen. Getestet sind einige Nachrichten und eine kleine Datei.
+- **Gleichzeitiges Schreiben** während der Sicherung: `pg_dump` liefert einen in sich stimmigen Stand der Datenbank, das Verzeichnis wird aber mit `tar` kopiert, während der Server läuft. Eine Datei, die genau in diesem Moment hochgeladen wird, kann in der Datenbank stehen und im Verzeichnis fehlen (oder umgekehrt). Für eine strenge Sicherung den Server kurz anhalten.
+- **Verschlüsselung der Sicherung.** Sie liegt im Klartext. Sie enthält den **privaten Signaturschlüssel** des Servers und **alle Nachrichten im Klartext**: Lege sie nur dort ab, wo nur du lesen darfst, und kopiere sie nicht ungeschützt auf fremde Speicher.
+- **Gelöschte Nachrichten** stehen in älteren Sicherungen weiter (siehe oben).
+
 ## Der Servername ist fest
 
 Beim **ersten Start** schreibt der Server `SHIPIT_SERVER_NAME` in die Datei `identity.json` im Datenverzeichnis. Ab dann vergleicht er bei jedem Start:
@@ -122,6 +154,23 @@ Der Server startet dann nicht (Exit-Code `2`). **Grund:** Der Servername steckt 
 - **Aufräumen:** Der Server entfernt alle 10 Minuten hochgeladene Dateien, die seit über einer Stunde an keiner Nachricht hängen, sowie Dateien ohne Eintrag in der Datenbank (laut Programmtext erscheint dann die Meldung „Anhänge aufgeräumt“ im Protokoll; am laufenden Server nicht geprüft). Die Aufräumfunktion ist in Tests belegt, nicht unter Last.
 - **Keine Virenprüfung.** Der Server prüft Dateien nicht auf Schadsoftware.
 - **Anwesenheit** liegt nur im Arbeitsspeicher des Prozesses. Ein Neustart vergisst sie; die Clients holen sie beim Wiederverbinden neu. Mehrere Server-Prozesse hinter einem Verteiler werden nicht unterstützt (jeder kennt nur seine Verbindungen).
+
+## Medienserver und Anrufe
+
+Der Server enthält einen **eigenen Medienserver** für private Sprachgespräche ([ADR 0010](ADR-0010-Eigener-Medienserver-SFU-auf-Pion)). Er läuft im selben Prozess, braucht keinen zusätzlichen Dienst und keine zusätzliche Software.
+
+- **Port freigeben:** Der Medienserver belegt **einen Port für UDP und für TCP** (`SHIPIT_MEDIA_PORT`, Standard 7881). In der Firewall des Servers müssen **beide Protokolle** auf diesem Port von außen erreichbar sein. Er läuft **nicht** hinter Caddy: Der Reverse-Proxy leitet nur das Web (HTTPS und WebSocket), der Medienport wird direkt erreicht.
+- **Hinter NAT** (zum Beispiel ein Anbieter mit privater und öffentlicher Adresse): Trage die öffentliche Adresse in `SHIPIT_MEDIA_PUBLIC_IPS` ein. Ohne die Einstellung meldet der Server die Adressen seiner Netzwerkschnittstellen; Clients außerhalb des Netzes erreichen ihn dann nicht.
+- **Start:** Ist der Port belegt, bricht der Server mit einer klaren Meldung ab (`Medienserver`, mit Port). Beim Start steht „Medienserver bereit“ mit dem Port im Protokoll. Befehle wie `shipitd invite` starten den Medienserver nicht und stören ihn nicht.
+- **Protokoll:** Bei jedem Gespräch schreibt der Server je Teilnehmer die gewählte Route (`Medienroute`, zum Beispiel `host/udp`). So siehst du, ob ein Gespräch direkt über UDP oder über TCP läuft.
+- **Nur im Arbeitsspeicher:** Laufende Anrufe und Medien-Sitzungen überleben keinen Neustart. Mehrere Server-Prozesse hinter einem Verteiler werden nicht unterstützt.
+- **Daten:** Der Server speichert keinen Ton und keine Aufzeichnung. Die Gespräche sind **nicht** Ende-zu-Ende verschlüsselt; der Server ist die Gegenstelle der Browser und könnte technisch mithören.
+
+**Nicht geprüft und noch nicht möglich:**
+
+- Gespräche **aus getrennten Netzen**, durch Firewalls und NAT. Geprüft ist bisher nur: zwei Browser auf demselben Rechner, Ton fließt über den Medienserver, Auflegen räumt alles auf.
+- **Relay hinter strengen Firewalls:** Ein Netz, das ausgehend nur Port 443 erlaubt, erreicht den Medienport nicht, das Gespräch scheitert dort. Ob ein Relay gebaut wird, ist nicht entschieden. Der Plan sah dafür LiveKit mit TURN auf 443 vor; diese Zusage ist **nicht** erfüllt.
+- Verhalten bei vielen gleichzeitigen Gesprächen und der tatsächliche Bedarf an Rechenzeit und Bandbreite: nicht gemessen.
 
 ## Dateien und Rechte
 
@@ -169,3 +218,7 @@ Der Server spricht nur Klartext-HTTP auf `SHIPIT_LISTEN` und ist dafür gedacht,
 | Anmeldung scheitert mit `insecure_transport` (400) | Der Server ist ohne feste Adresse über `http` aufgerufen worden | Über `https` aufrufen; hinter einem Proxy `SHIPIT_TRUSTED_PROXY_HEADER` setzen, damit `X-Forwarded-Proto` gilt |
 | Anmeldung scheitert mit `bad_host` (400) | Die Host-Zeile der Anfrage ist keine gültige Adresse | Den Proxy prüfen, der den Host verändert |
 | Die Echtzeit-Verbindung eines Nutzers wird mit 429 abgelehnt, Nachrichten kommen nicht live an | mehr als 20 gleichzeitige Echtzeit-Verbindungen für dieses Konto (jeder offene Tab und jedes Gerät zählt eine) | Nicht benötigte Tabs und Geräte schließen |
+| Beim Start: `Medienserver … address already in use` (Exit-Code `2`) | Der Medienport ist schon belegt (UDP oder TCP) | Einen anderen Port in `SHIPIT_MEDIA_PORT` setzen oder das andere Programm beenden |
+| Nutzer sehen „Medienverbindung fehlgeschlagen.“ | Der Medienport ist von ihrem Netz aus nicht erreichbar (Firewall, fehlende Freigabe für UDP **und** TCP) oder `SHIPIT_MEDIA_PUBLIC_IPS` fehlt hinter NAT | Port für UDP und TCP freigeben; hinter NAT die öffentliche Adresse eintragen |
+| Nutzer sehen „Medienserver nicht verfügbar.“ | Der Medienserver läuft nicht oder ist nicht angebunden | Beim Start nach „Medienserver bereit“ im Protokoll suchen |
+| Gespräche klappen im Heimnetz, aber nicht von unterwegs | Das mobile Netz oder ein Firmennetz sperrt den Medienport; ein Relay über 443 gibt es nicht | Anderes Netz versuchen; der Plan-Punkt „TURN über 443“ ist offen |

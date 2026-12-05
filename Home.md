@@ -40,6 +40,7 @@ Hier entstehen Anleitungen, sobald die Funktionen existieren, zum Beispiel „Je
 
 - [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
 - [Adressregel: keine festen Adressen im Code](Entwicklung-Adressregel-keine-festen-Adressen-im-Code)
+- [Abhängigkeiten von Dritten (T15)](Entwicklung-Abhaengigkeiten-von-Dritten-T15)
 - [Mitmachen](https://github.com/hydrahive/shipit-connect/blob/main/CONTRIBUTING.md)
 
 ## So liest du den Stand einer Seite

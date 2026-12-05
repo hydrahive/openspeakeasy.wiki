@@ -3,7 +3,7 @@
 
 # Server installieren
 
-> **Status: Entwurf** – Es gibt noch kein Docker Compose, keine Datensicherung und keine fertigen Pakete. Vorlagen für Caddy und systemd liegen unter `deploy/` (siehe unten). Diese Seite hält fest, was heute möglich ist und was noch fehlt. Sie wird zur vollständigen Anleitung, sobald der erste Meilenstein (M1) die Betriebsdateien enthält.
+> **Status: Entwurf** – Es gibt noch kein Docker Compose und keine fertigen Pakete. Vorlagen für Caddy und systemd liegen unter `deploy/` (siehe unten). Diese Seite hält fest, was heute möglich ist und was noch fehlt. Sie wird zur vollständigen Anleitung, sobald der erste Meilenstein (M1) die Betriebsdateien enthält.
 
 ## Was heute möglich ist: aus dem Quelltext bauen und lokal starten
 
@@ -48,6 +48,7 @@ Diese Schritte entsprechen dem Testserver (Ubuntu 26.04 als Container, PostgreSQ
 5. **Dienst:** `deploy/systemd/shipitd.service.example` nach `/etc/systemd/system/shipitd.service` kopieren, dann `systemctl enable --now shipitd`. Beim ersten Start legt der Server die Tabellen selbst an (Migrationen).
 6. **Proxy:** `deploy/caddy/Caddyfile.example` nach `/etc/caddy/Caddyfile` kopieren, deine Adresse eintragen und `<shipitd-adresse>` durch den Wert von `SHIPIT_LISTEN` ersetzen, dann `systemctl reload caddy`. Die Vorlage selbst wurde mit eingesetzten Werten geprüft, nicht mit den Platzhaltern.
 7. **Ersten Besitzer anlegen:** als Benutzer `shipit` mit geladener Einstellungsdatei `shipitd invite -role owner` ([Server betreiben](Server-betreiben)).
+8. **Medienport freigeben (für Sprachgespräche):** Der Server startet einen eigenen Medienserver auf **einem Port für UDP und TCP** (`SHIPIT_MEDIA_PORT`, Standard 7881; in `deploy/.env.example` beschrieben). Gib diesen Port in der Firewall des Servers für **beide Protokolle** von außen frei. Er läuft **nicht** über Caddy. Steht der Server hinter NAT, trage die öffentliche Adresse in `SHIPIT_MEDIA_PUBLIC_IPS` ein. Ohne diese Freigabe funktionieren Text, Dateien und Anwesenheit, aber **keine Gespräche** (der Client zeigt „Medienverbindung fehlgeschlagen.“). Näheres: [Medienserver und Anrufe](Server-betreiben#medienserver-und-anrufe). **Nicht geprüft:** die Freigabe und ein Gespräch am Testserver aus einem anderen Netz.
 
 **Ohne eigene Domain (Heimnetz, beliebiges Netz):** Lass `SHIPIT_PUBLIC_BASE_URL` **weg**. Der Server nimmt dann die Adresse, unter der du ihn im Browser aufrufst (IP, Name im Heimnetz, mehrere Namen), und braucht **keine Anpassung an dein Netz**: Ob `192.168.0.x`, `192.168.12.x`, `10.x` oder IPv6, und auch wenn sich die IP ändert, ändert sich nichts an der Einstellung (siehe [ADR 0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)). Setze zusätzlich `SHIPIT_TRUSTED_PROXY_HEADER=X-Forwarded-For`, damit der Server hinter dem Proxy erkennt, dass die Verbindung `https` ist. Als Proxy dient `deploy/caddy/Caddyfile.heimnetz.example`: Er nimmt jede Adresse an und stellt das Zertifikat beim ersten Aufruf selbst aus (eigene Stelle).
 
@@ -70,8 +71,9 @@ Kontrolle: `https://<deine-adresse>/healthz` antwortet mit `{"status":"ok"}`, un
 | Docker-Compose-Aufbau (Server, Datenbank, Medienserver, Reverse-Proxy) | geplant (M1) |
 | Reverse-Proxy-Vorlage für Caddy | gebaut und mit `tls internal` geprüft; **automatisches TLS über ein öffentliches Zertifikat nicht geprüft** |
 | Datenbank-Anbindung (PostgreSQL) | gebaut (Server legt Tabellen selbst an); Betrieb **ohne** Anleitung für Einrichtung des Datenbankservers |
-| Datensicherung (Datenbank und `identity.json`) | geplant (M1) |
-| Medienserver (LiveKit) mit TURN | geplant (M1) |
+| Datensicherung (Datenbank, `identity.json` und Anhänge) | **gebaut und geprüft** (Skript und tägliche systemd-Einheit, siehe [Sicherung und Wiederherstellung](Server-betreiben#sicherung-und-wiederherstellung)); ein echter nächtlicher Lauf unter systemd ist nicht geprüft |
+| Medienserver für Sprachgespräche | **gebaut** (eigener Code, kein LiveKit, [ADR 0010](ADR-0010-Eigener-Medienserver-SFU-auf-Pion)); auf einem Rechner geprüft, **nicht aus getrennten Netzen** |
+| Relay für Netze, die nur Port 443 erlauben (TURN) | **nicht gebaut, Entscheidung offen** (der Plan sah es über LiveKit vor) |
 | Fertige Pakete (Binärdateien je Plattform) | geplant |
 
 Eine Anleitung für etwas, das es nicht gibt, schreiben wir nicht: Diese Seite wächst mit den Bausteinen.
