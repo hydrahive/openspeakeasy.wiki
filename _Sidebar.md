@@ -42,3 +42,5 @@
 - [ADR 0005: Löschen entfernt den Inhalt, Bearbeiten, Threads](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads)
 - ["ADR 0006: Direktnachrichten, Ungelesen-Zähler, Erwähnungen"](ADR-0006-Direktnachrichten-Ungelesen-Zaehler-Erwaehnungen)
 - ["ADR 0007: Adresse aus der Anfrage (Host-Modus)"](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)
+- ["ADR 0008: Anwesenheit (online / offline)"](ADR-0008-Anwesenheit-online-offline)
+- ["ADR 0009: Anhänge"](ADR-0009-Anhaenge)

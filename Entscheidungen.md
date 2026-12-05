@@ -14,5 +14,7 @@ Jede wichtige Entscheidung bekommt eine kurze Seite mit Datum, Begründung und F
 | [0005](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads) | Löschen entfernt den Inhalt, Bearbeiten, Threads | 2026-12-05 |
 | [0006](ADR-0006-Direktnachrichten-Ungelesen-Zaehler-Erwaehnungen) | Direktnachrichten, Ungelesen-Zähler, Erwähnungen | 2026-12-05 |
 | [0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus) | Adresse aus der Anfrage (Host-Modus) | 2026-12-05 |
+| [0008](ADR-0008-Anwesenheit-online-offline) | Anwesenheit (online / offline) | 2026-12-05 |
+| [0009](ADR-0009-Anhaenge) | Anhänge | 2026-12-05 |
 
 Neue Entscheidung: Datei `NNNN-kurztitel.md` anlegen und hier eintragen.
