@@ -15,54 +15,82 @@ Voraussetzungen:
 
 ```text
 make web                        baut die Weboberfläche (clients/web) und bettet sie ein
-make build                      baut bin/shipitd (mit eingebetteter Weboberfläche)
+make build                      baut bin/speakeasyd (mit eingebetteter Weboberfläche)
 cp deploy/.env.example .env     Vorlage kopieren und eigene Werte eintragen
 ```
 
-Die Datei `.env` ist deine Konfiguration. Die Vorlage `deploy/.env.example` enthält nur reservierte Platzhalter (`chat.example.org`); du trägst **deine** Werte ein. `.env` gehört nicht in Git.
+Die Datei `.env` ist deine Konfiguration. Die Vorlage `deploy/.env.example` enthält nur reservierte Platzhalter (`chat.example.org`); du trägst **deine** Werte ein. `.env` gehört nicht in Git. Für jede Variable steht ein Kommentar in der Vorlage; die vollständige Liste mit Standardwerten steht in der [Konfigurationsreferenz](Server-Konfigurationsreferenz) (dort auch `SPEAKEASY_RATE_*` für die Drosselung je Konto und `SPEAKEASY_ATTACH_QUOTA_MB`/`SPEAKEASY_ATTACH_MIN_FREE_MB` für das Anhangs-Kontingent, Prüfbericht M1/M2 — Näheres in [Betrieb](Server-betreiben)).
 
 Zum Ausprobieren auf dem eigenen Rechner:
 
 ```text
-SHIPIT_SERVER_NAME=chat.example.org \
-SHIPIT_PUBLIC_BASE_URL=http://chat.example.org \
-SHIPIT_ALLOW_INSECURE_HTTP=true \
-SHIPIT_DATA_DIR=/tmp/shipit-test \
-SHIPIT_DATABASE_URL=postgres://<benutzer>:<passwort>@<host>/<datenbank> \
-SHIPIT_LISTEN=127.0.0.1:8080 \
-./bin/shipitd
+SPEAKEASY_SERVER_NAME=chat.example.org \
+SPEAKEASY_PUBLIC_BASE_URL=http://chat.example.org \
+SPEAKEASY_ALLOW_INSECURE_HTTP=true \
+SPEAKEASY_DATA_DIR=/tmp/speakeasy-test \
+SPEAKEASY_DATABASE_URL=postgres://<benutzer>:<passwort>@<host>/<datenbank> \
+SPEAKEASY_LISTEN=127.0.0.1:8080 \
+./bin/speakeasyd
 ```
 
 Danach antwortet `http://127.0.0.1:8080/healthz` mit `{"status":"ok"}`. Das ist **nur zum Ausprobieren**: Für den echten Betrieb ist `https` Pflicht.
 
 Anschließend legst du den ersten Besitzer an ([Server betreiben](Server-betreiben), Abschnitt „Den ersten Besitzer anlegen“) und öffnest den Einladungslink im Browser.
 
+## Ohne eigene Datenbank (verwaltete Datenbank)
+
+Seit ADR 0011 braucht `speakeasyd` keinen eingerichteten Datenbankserver mehr. Ist `SPEAKEASY_DATABASE_URL` **nicht**
+gesetzt, richtet der Server beim ersten Start selbst ein PostgreSQL im Datenverzeichnis ein und betreibt es:
+
+- **Ort:** `<SPEAKEASY_DATA_DIR>/pg/data`; Protokoll in `<SPEAKEASY_DATA_DIR>/pg/server.log`.
+- **Erreichbar nur über einen Unix-Socket** (kein Netzwerkport, kein Passwort). Der Socket liegt im kurzen
+  Laufzeitverzeichnis des Benutzers (`$XDG_RUNTIME_DIR`), sonst in `<SPEAKEASY_DATA_DIR>/pg/s`. Der ganze Pfad darf
+  höchstens 107 Byte lang sein (Grenze von PostgreSQL); sonst bricht der Start mit einer klaren Meldung ab. Wähle dann
+  ein kürzeres Datenverzeichnis.
+- **Programme:** `SPEAKEASY_PGBIN`, sonst `pgsql/bin` neben `speakeasyd` (so bringt es das spätere Archiv mit), sonst
+  `/usr/lib/postgresql/<höchste Version>/bin`. Fehlen sie, nennt der Start, was zu tun ist.
+- **Start und Ende:** Der Server startet die Datenbank mit sich und beendet sie sauber mit sich. Stürzt die Datenbank
+  im Betrieb ab, beendet sich auch `speakeasyd` mit Fehler; systemd (`Restart=on-failure`) startet ihn neu.
+- **Befehle** wie `speakeasyd invite` funktionieren damit auch: Läuft der Server, nutzen sie seine Datenbank; läuft er
+  nicht, starten sie sie kurz selbst und beenden sie wieder.
+- **Versionswechsel:** Passt die Datenbank im Datenordner nicht zur Hauptversion der Programme, startet der Server
+  nicht und erklärt den Weg (Sicherung, neue Version, Wiederherstellung, siehe [Server betreiben](Server-betreiben#sicherung-und-wiederherstellung)).
+  Es gibt keine automatische Umstellung.
+
+Geprüft auf dem Entwicklungsrechner mit PostgreSQL 18 aus der Verteilung: Erststart, Neustart mit vorhandenen Daten,
+sauberes Ende, harter Abbruch von `speakeasyd` (die Datenbank läuft weiter, der nächste Start übernimmt sie), Absturz der
+Datenbank (speakeasyd beendet sich), falsche Version, fehlende Programme, zu langer Socket-Pfad, `invite` mit und ohne
+laufenden Server, Sicherung und Wiederherstellung. **Nicht geprüft:** ein mitgeliefertes PostgreSQL im Archiv
+(kommt mit ADR 0011, Scheibe 4) und andere Verteilungen.
+
 ## Auf einem Linux-Server ohne Docker (geprüft am Testserver)
 
 Diese Schritte entsprechen dem Testserver (Ubuntu 26.04 als Container, PostgreSQL 18, Caddy). Statt `chat.example.org` setzt du deine Adresse ein. **Nicht geprüft:** andere Linux-Verteilungen, ein echtes öffentliches Zertifikat.
 
 1. **Pakete:** `postgresql` und `caddy` installieren (bei Ubuntu 26.04 in den Quellen der Verteilung).
-2. **Datenbank:** Rolle `shipit` mit Passwort und Datenbank `shipit` anlegen (Besitzer `shipit`). Das Passwort kommt aus einem Zufallsgenerator.
-3. **Programm:** `shipitd` bauen (`make web`, dann `make build`, siehe oben) und nach `/usr/local/bin/shipitd` kopieren. Die Binärdatei enthält den Web-Client und braucht keine weiteren Dateien.
-4. **Benutzer und Einstellungen:** Systembenutzer `shipit` anlegen, `/etc/shipit/shipit.env` aus `deploy/systemd/shipit.env.example` erstellen (Rechte 640, Besitzer `root:shipit`). Die Vorlage enthält Platzhalter in spitzen Klammern (`<passwort>`, `<datenbank-adresse>`, `<adresse:port>`), die du ersetzt: Die Adressregel erlaubt in Betriebsdateien keine festen Adressen. Beim Testserver lauschte `shipitd` auf der lokalen Schleife des Containers (Port 8080), und die Datenbank lag im selben Container.
-5. **Dienst:** `deploy/systemd/shipitd.service.example` nach `/etc/systemd/system/shipitd.service` kopieren, dann `systemctl enable --now shipitd`. Beim ersten Start legt der Server die Tabellen selbst an (Migrationen).
-6. **Proxy:** `deploy/caddy/Caddyfile.example` nach `/etc/caddy/Caddyfile` kopieren, deine Adresse eintragen und `<shipitd-adresse>` durch den Wert von `SHIPIT_LISTEN` ersetzen, dann `systemctl reload caddy`. Die Vorlage selbst wurde mit eingesetzten Werten geprüft, nicht mit den Platzhaltern.
-7. **Ersten Besitzer anlegen:** als Benutzer `shipit` mit geladener Einstellungsdatei `shipitd invite -role owner` ([Server betreiben](Server-betreiben)).
-8. **Medienport freigeben (für Sprachgespräche):** Der Server startet einen eigenen Medienserver auf **einem Port für UDP und TCP** (`SHIPIT_MEDIA_PORT`, Standard 7881; in `deploy/.env.example` beschrieben). Gib diesen Port in der Firewall des Servers für **beide Protokolle** von außen frei. Er läuft **nicht** über Caddy. Steht der Server hinter NAT, trage die öffentliche Adresse in `SHIPIT_MEDIA_PUBLIC_IPS` ein. Ohne diese Freigabe funktionieren Text, Dateien und Anwesenheit, aber **keine Gespräche** (der Client zeigt „Medienverbindung fehlgeschlagen.“). Näheres: [Medienserver und Anrufe](Server-betreiben#medienserver-und-anrufe). **Nicht geprüft:** die Freigabe und ein Gespräch am Testserver aus einem anderen Netz.
+2. **Datenbank:** Rolle `speakeasy` mit Passwort und Datenbank `speakeasy` anlegen (Besitzer `speakeasy`). Das Passwort kommt aus einem Zufallsgenerator.
+3. **Programm:** `speakeasyd` bauen (`make web`, dann `make build`, siehe oben) und nach `/usr/local/bin/speakeasyd` kopieren. Die Binärdatei enthält den Web-Client und braucht keine weiteren Dateien.
+4. **Benutzer und Einstellungen:** Systembenutzer `speakeasy` anlegen, `/etc/speakeasy/speakeasy.env` aus `deploy/systemd/speakeasy.env.example` erstellen (Rechte 640, Besitzer `root:speakeasy`). Die Vorlage enthält Platzhalter in spitzen Klammern (`<passwort>`, `<datenbank-adresse>`, `<adresse:port>`), die du ersetzt: Die Adressregel erlaubt in Betriebsdateien keine festen Adressen. Beim Testserver lauschte `speakeasyd` auf der lokalen Schleife des Containers (Port 8080), und die Datenbank lag im selben Container.
+5. **Dienst:** `deploy/systemd/speakeasyd.service.example` nach `/etc/systemd/system/speakeasyd.service` kopieren, dann `systemctl enable --now speakeasyd`. Beim ersten Start legt der Server die Tabellen selbst an (Migrationen).
+6. **Proxy:** `deploy/caddy/Caddyfile.example` nach `/etc/caddy/Caddyfile` kopieren, deine Adresse eintragen und `<speakeasyd-adresse>` durch den Wert von `SPEAKEASY_LISTEN` ersetzen, dann `systemctl reload caddy`. Die Vorlage selbst wurde mit eingesetzten Werten geprüft, nicht mit den Platzhaltern.
+7. **Ersten Besitzer anlegen:** als Benutzer `speakeasy` mit geladener Einstellungsdatei `speakeasyd invite -role owner` ([Server betreiben](Server-betreiben)).
+8. **Medienport freigeben (für Sprachgespräche):** Der Server startet einen eigenen Medienserver auf **einem Port für UDP und TCP** (`SPEAKEASY_MEDIA_PORT`, Standard 7881; in `deploy/.env.example` beschrieben). Gib diesen Port in der Firewall des Servers für **beide Protokolle** von außen frei. Er läuft **nicht** über Caddy. Steht der Server hinter NAT, trage die öffentliche Adresse in `SPEAKEASY_MEDIA_PUBLIC_IPS` ein. Ohne diese Freigabe funktionieren Text, Dateien und Anwesenheit, aber **keine Gespräche** (der Client zeigt „Medienverbindung fehlgeschlagen.“). Näheres: [Medienserver und Anrufe](Server-betreiben#medienserver-und-anrufe). **Nicht geprüft:** die Freigabe und ein Gespräch am Testserver aus einem anderen Netz.
 
-**Ohne eigene Domain (Heimnetz, beliebiges Netz):** Lass `SHIPIT_PUBLIC_BASE_URL` **weg**. Der Server nimmt dann die Adresse, unter der du ihn im Browser aufrufst (IP, Name im Heimnetz, mehrere Namen), und braucht **keine Anpassung an dein Netz**: Ob `192.168.0.x`, `192.168.12.x`, `10.x` oder IPv6, und auch wenn sich die IP ändert, ändert sich nichts an der Einstellung (siehe [ADR 0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)). Setze zusätzlich `SHIPIT_TRUSTED_PROXY_HEADER=X-Forwarded-For`, damit der Server hinter dem Proxy erkennt, dass die Verbindung `https` ist. Als Proxy dient `deploy/caddy/Caddyfile.heimnetz.example`: Er nimmt jede Adresse an und stellt das Zertifikat beim ersten Aufruf selbst aus (eigene Stelle).
+**Proxy auf einem anderen Rechner:** Die Anleitung geht davon aus, dass Caddy auf demselben Rechner läuft und an `127.0.0.1` weiterleitet. Der Server glaubt die Kopfzeilen des Proxys (`X-Forwarded-For`, `X-Forwarded-Proto`) nur von dort. Steht der Proxy auf einem anderen Rechner, trage dessen Adresse oder Netz in `SPEAKEASY_TRUSTED_PROXIES` ein (siehe [Server betreiben](Server-betreiben), „Adresse für die Sperre hinter einem Reverse-Proxy“). **Nicht geprüft:** ein Proxy auf einem anderen Rechner am Testserver.
+
+**Ohne eigene Domain (Heimnetz, beliebiges Netz):** Lass `SPEAKEASY_PUBLIC_BASE_URL` **weg**. Der Server nimmt dann die Adresse, unter der du ihn im Browser aufrufst (IP, Name im Heimnetz, mehrere Namen), und braucht **keine Anpassung an dein Netz**: Ob `192.168.0.x`, `192.168.12.x`, `10.x` oder IPv6, und auch wenn sich die IP ändert, ändert sich nichts an der Einstellung (siehe [ADR 0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)). Setze zusätzlich `SPEAKEASY_TRUSTED_PROXY_HEADER=X-Forwarded-For`, damit der Server hinter dem Proxy erkennt, dass die Verbindung `https` ist. Als Proxy dient `deploy/caddy/Caddyfile.heimnetz.example`: Er nimmt jede Adresse an und stellt das Zertifikat beim ersten Aufruf selbst aus (eigene Stelle).
 
 Am Testserver geprüft (Ubuntu 26.04, Caddy 2.6.2, Chromium 153): derselbe Server, **ohne Änderung**, über die IP des Rechners und über einen frei erfundenen Namen, der auf sie zeigt: Konto anlegen, Cookie (`__Host-`, `Secure`, `HttpOnly`, `SameSite=Strict`), Echtzeit über `wss://`, Löschen live. Einladungen aus der Weboberfläche tragen die Adresse, unter der du gerade eingeloggt bist.
 
 **Grenzen im Heimnetz:**
 - **Zertifikat:** Ohne Domain gibt es kein öffentliches Zertifikat. Der Browser meldet die eigene Stelle von Caddy als unbekannt, bis du deren Wurzelzertifikat (`pki/authorities/local/root.crt` im Datenverzeichnis von Caddy) importierst oder die Warnung bestätigst. Das ist eine Grenze des Heimnetzes, keine der Software.
-- **Der Servername** (`SHIPIT_SERVER_NAME`) bleibt ein Pflichtwert und ein Name, keine IP (Kennungen sind `@name:servername`). Er erscheint in keiner Adresse, die ein Browser aufruft; für ein Heimnetz genügt ein ausgedachter Name. **Er lässt sich nach dem ersten Start nicht mehr ändern.**
-- **Ohne `https` keine Anmeldung:** Über `http` lehnt der Server im Host-Modus ab (`insecure_transport`), sonst ginge das `Secure`-Cookie im Browser verloren. Nur zum Entwickeln gibt es `SHIPIT_ALLOW_INSECURE_HTTP=true`.
+- **Der Servername** (`SPEAKEASY_SERVER_NAME`) bleibt ein Pflichtwert und ein Name, keine IP (Kennungen sind `@name:servername`). Er erscheint in keiner Adresse, die ein Browser aufruft; für ein Heimnetz genügt ein ausgedachter Name. **Er lässt sich nach dem ersten Start nicht mehr ändern.**
+- **Ohne `https` keine Anmeldung:** Über `http` lehnt der Server im Host-Modus ab (`insecure_transport`), sonst ginge das `Secure`-Cookie im Browser verloren. Nur zum Entwickeln gibt es `SPEAKEASY_ALLOW_INSECURE_HTTP=true`.
 - **Eine Anmeldung gilt für eine Adresse:** Wer denselben Server über zwei Adressen öffnet (die IP-Adresse und einen Namen), meldet sich zweimal an. Konten und Räume sind dieselben.
-- **`shipitd invite` auf der Kommandozeile** kennt die Adresse nicht und zeigt `<Adresse des Servers>/#/einladung/…`: Setze vorn die Adresse ein, unter der du den Server öffnest. Einladungen aus der Weboberfläche haben immer die richtige.
+- **`speakeasyd invite` auf der Kommandozeile** kennt die Adresse nicht und zeigt `<Adresse des Servers>/#/einladung/…`: Setze vorn die Adresse ein, unter der du den Server öffnest. Einladungen aus der Weboberfläche haben immer die richtige.
 - **`ask` im Caddyfile** lässt Caddy Zertifikate nur ausstellen, wenn der Server antwortet. Es schützt nicht davor, dass jeder im Netz beliebige Namen anfragt: Nur für ein Netz verwenden, dem du vertraust.
 
-Kontrolle: `https://<deine-adresse>/healthz` antwortet mit `{"status":"ok"}`, und `/.well-known/shipit/server` nennt deinen Servernamen. Was der Testlauf hinter dem Proxy ergeben hat, steht unter [Hinter einem Reverse-Proxy](Server-betreiben#hinter-einem-reverse-proxy).
+Kontrolle: `https://<deine-adresse>/healthz` antwortet mit `{"status":"ok"}`, und `/.well-known/openspeakeasy/server` nennt deinen Servernamen. Was der Testlauf hinter dem Proxy ergeben hat, steht unter [Hinter einem Reverse-Proxy](Server-betreiben#hinter-einem-reverse-proxy).
 
 ## Was noch fehlt
 
@@ -71,7 +99,7 @@ Kontrolle: `https://<deine-adresse>/healthz` antwortet mit `{"status":"ok"}`, un
 | Docker-Compose-Aufbau (Server, Datenbank, Medienserver, Reverse-Proxy) | geplant (M1) |
 | Reverse-Proxy-Vorlage für Caddy | gebaut und mit `tls internal` geprüft; **automatisches TLS über ein öffentliches Zertifikat nicht geprüft** |
 | Datenbank-Anbindung (PostgreSQL) | gebaut (Server legt Tabellen selbst an); Betrieb **ohne** Anleitung für Einrichtung des Datenbankservers |
-| Datensicherung (Datenbank, `identity.json` und Anhänge) | **gebaut und geprüft** (Skript und tägliche systemd-Einheit, siehe [Sicherung und Wiederherstellung](Server-betreiben#sicherung-und-wiederherstellung)); ein echter nächtlicher Lauf unter systemd ist nicht geprüft |
+| Datensicherung (Datenbank, `identity.json` und Anhänge) | **gebaut und geprüft** (Skript und tägliche systemd-Einheit, siehe [Sicherung und Wiederherstellung](Server-betreiben#sicherung-und-wiederherstellung)); ein echter nächtlicher Lauf unter systemd ist nicht geprüft; die Einheit bricht eine hängende Sicherung nach vier Stunden ab, meldet einen Fehlschlag aber nicht von selbst (Benachrichtigung selbst einrichten) |
 | Medienserver für Sprachgespräche | **gebaut** (eigener Code, kein LiveKit, [ADR 0010](ADR-0010-Eigener-Medienserver-SFU-auf-Pion)); auf einem Rechner geprüft, **nicht aus getrennten Netzen** |
 | Relay für Netze, die nur Port 443 erlauben (TURN) | **nicht gebaut, Entscheidung offen** (der Plan sah es über LiveKit vor) |
 | Fertige Pakete (Binärdateien je Plattform) | geplant |

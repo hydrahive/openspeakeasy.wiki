@@ -1,9 +1,14 @@
 <!-- wiki-sync: erzeugt aus docs/adr/0003-heimserver-pro-raum.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/adr/0003-heimserver-pro-raum.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/adr/0003-heimserver-pro-raum.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-06). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # ADR 0003: Ein maßgeblicher Heimserver pro Raum
 
-Datum: 2026-12-05 · Status: gilt
+Datum: 2026-12-05 · Status: abgelöst durch [ADR 0013](ADR-0013-Keine-Foederation) (2026-12-06)
+
+> **Hinweis:** Diese Entscheidung ging von Föderation (M8) zwischen mehreren Heimservern aus. Seit ADR 0013 gibt es
+> keine Föderation mehr: Server reden nicht miteinander. Was bleibt, ist einfacher als hier beschrieben: Jeder Raum
+> lebt auf genau einem Server, es gibt keinen zweiten Server, der Kopien hält. Diese Seite bleibt als Beleg des
+> früheren Standes erhalten.
 
 ## Entscheidung
 
@@ -11,7 +16,7 @@ Jeder Raum hat einen Heimserver, der für Mitgliedschaft, Rollen und die Reihenf
 
 ## Begründung
 
-Einfacher als ein gleichberechtigtes Verfahren mit Zustandsauflösung (Vergleich im [Entwicklungsplan](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md), Abschnitt 4.2 und 5.5/5.6).
+Einfacher als ein gleichberechtigtes Verfahren mit Zustandsauflösung (Vergleich im [Entwicklungsplan](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md), Abschnitt 4.2 und 5.5/5.6).
 
 ## Folgen
 

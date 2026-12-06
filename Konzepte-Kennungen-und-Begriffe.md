@@ -1,5 +1,5 @@
 <!-- wiki-sync: erzeugt aus docs/manual/konzepte/kennungen.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/manual/konzepte/kennungen.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/manual/konzepte/kennungen.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-06). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Kennungen und Begriffe
 
@@ -25,7 +25,7 @@ Das System ist von Anfang an für **mehrere unabhängige Server** gebaut. Wenn s
 **Name und Adresse sind getrennt:**
 
 - Der **Servername** ist die Identität. Er steht in Kennungen und ist nach dem ersten Start fest ([Server betreiben](Server-betreiben#der-servername-ist-fest)).
-- Die **öffentliche Adresse** ist, wo Clients den Server erreichen. Sie darf sich ändern. Wer `SHIPIT_PUBLIC_BASE_URL` nicht setzt, braucht gar keine: Es gilt die Adresse, unter der der Browser den Server aufruft ([ADR 0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)).
+- Die **öffentliche Adresse** ist, wo Clients den Server erreichen. Sie darf sich ändern. Wer `SPEAKEASY_PUBLIC_BASE_URL` nicht setzt, braucht gar keine: Es gilt die Adresse, unter der der Browser den Server aufruft ([ADR 0007](ADR-0007-Adresse-aus-der-Anfrage-Host-Modus)).
 
 ## Keine festen Adressen
 
@@ -37,12 +37,12 @@ Diese Wörter bedeuten im ganzen Handbuch immer dasselbe.
 
 | Begriff | Bedeutung |
 |---|---|
-| **Server** | Eine Installation von `shipitd` mit eigener Datenbank und eigenem Servernamen |
+| **Server** | Eine Installation von `speakeasyd` mit eigener Datenbank und eigenem Servernamen |
 | **Community** | Eine Gruppe von Mitgliedern auf einem Server, mit Kanälen und Rollen |
 | **Kanal** | Ein dauerhafter Text- oder Sprachraum innerhalb einer Community |
 | **Thread** | Eine Unterhaltung zu einer Nachricht, getrennt vom Hauptkanal (z. B. eine Supportfrage) |
 | **Raum** | Technischer Oberbegriff für Kanal, Thread und Direktnachricht |
-| **Heimserver** | Der Server, der für einen Raum maßgeblich ist (Mitgliedschaft, Rollen, Reihenfolge) |
+| **Server** (eines Raums) | Der Server, auf dem ein Raum liegt und der für ihn maßgeblich ist (Mitgliedschaft, Rollen, Reihenfolge). Server reden nicht miteinander (keine Föderation). |
 | **Gerät** | Eine Anmeldung eines Nutzers auf einem Browser oder einer App |
 | **Client** | Programm des Nutzers: Web-App, Desktop-App, Mobil-App |
 | **Fernhilfe-Helfer** | Kleines Programm auf dem Rechner, der freigibt; nötig für Fernsteuerung (siehe [Fernhilfe-Helfer](Clients-Fernhilfe-Helfer)) |

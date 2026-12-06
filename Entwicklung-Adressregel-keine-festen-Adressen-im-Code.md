@@ -1,18 +1,18 @@
 <!-- wiki-sync: erzeugt aus docs/entwicklung/adressregel.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/entwicklung/adressregel.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/entwicklung/adressregel.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-06). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Adressregel: keine festen Adressen im Code
 
-**Entschieden:** Das Projekt liegt öffentlich in Git und soll von beliebigen Betreibern auf beliebigen Servern laufen. Im Repository steht deshalb **keine feste IP-Adresse und keine feste Domain eines Betreibers**. Begründung: [Entwicklungsplan, Abschnitt 5.8](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md).
+**Entschieden:** Das Projekt liegt öffentlich in Git und soll von beliebigen Betreibern auf beliebigen Servern laufen. Im Repository steht deshalb **keine feste IP-Adresse und keine feste Domain eines Betreibers**. Begründung: [Entwicklungsplan, Abschnitt 5.8](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md).
 
 ## Die Regeln
 
 1. **Alle Adressen sind Konfiguration.** Sie kommen aus Umgebungsvariablen oder der Konfigurationsdatei, nie aus dem Code.
-2. **Pflichtwerte haben keinen Standardwert** (`SHIPIT_SERVER_NAME`, `SHIPIT_PUBLIC_BASE_URL`, `SHIPIT_DATA_DIR`, `SHIPIT_DATABASE_URL`). Fehlt einer, bricht der Start ab. Standardwerte gibt es nur für Grenzen, Zeiten und Ports.
+2. **Pflichtwerte haben keinen Standardwert** (`SPEAKEASY_SERVER_NAME`, `SPEAKEASY_PUBLIC_BASE_URL`, `SPEAKEASY_DATA_DIR`, `SPEAKEASY_DATABASE_URL`). Fehlt einer, bricht der Start ab. Standardwerte gibt es nur für Grenzen, Zeiten und Ports.
 3. **Servername und Adresse sind getrennt.** Der Servername ist die Identität (steckt in Kennungen, danach fest), die Adresse darf sich ändern.
 4. **Web-Client:** relative Adressen; alles Übrige holt er beim Start von `GET /config`. Ein Build gilt für alle Betreiber.
 5. **Desktop- und Mobil-Clients:** kein eingebauter Server. Der Nutzer gibt eine Adresse ein oder öffnet einen Einladungslink. Die Serverliste sind Nutzerdaten.
-6. **Föderation:** Fremde Server werden über ihren Namen gefunden (`/.well-known/shipit/server`). Es gibt keine eingebaute Serverliste.
+6. **Serververzeichnis:** Es gibt keine Föderation ([ADR 0013](ADR-0013-Keine-Foederation)); ein Server wird höchstens zum **Entdecken und Auswählen** über eine abonnierte Serverliste gefunden (Vorschlag, Variante offen, Entwicklungsplan Abschnitt 3.8). Es gibt keine eingebaute Serverliste und keine eingebaute Verzeichnisadresse.
 7. **Geheimnisse und `.env` kommen nie ins Repository** (`.gitignore`).
 
 ## Erlaubte Ausnahmen
@@ -43,7 +43,7 @@
 - Sehr kurze IPv6-Schreibweisen wie `a::b` gelten nicht als Adresse, damit Bezeichner keine Fehlalarme auslösen.
 - Der Prüfer kann **zusammengesetzte** Adressen nicht sehen (Teile einer Adresse, die erst zur Laufzeit zusammengesetzt werden). Das fällt im Review auf; die Regel gilt trotzdem.
 - Binärdateien werden nicht geprüft.
-- **Der gebaute Web-Client wird mitgeprüft** (Plan T16 und T18): `make addresses` baut den Client (`make web`) und ruft `check-addresses -build internal/webui/dist` auf. Der Build hat eine **eigene Ausnahmeliste** (`tools/check-addresses/ausnahmen-build.txt`), damit eine Ausnahme für den Build nie den Quellcode freistellt. Ohne Build bricht der Prüfer mit Fehler ab, statt still zu bestehen. Die Liste nennt vier Treffer, alle aus gebündelten Bibliotheken: die XML-Namensräume des W3C (SVG, MathML) und der Verweis in Reacts Fehlertexten auf die Fehlerseite der React-Entwickler sowie zwei Fehlalarme in minimiertem Code (Eigenschaftsnamen, die wie Domains aussehen). Die genauen Werte stehen mit Begründung in der Liste selbst. **Das sind Kennungen und Texte, keine Verbindungsziele**; der Build enthält keine Serveradresse. Aktualisierst du React oder fügst eine Bibliothek hinzu, kann ein neuer Treffer erscheinen: Dann den Treffer ansehen und nur bei einer Kennung oder einem Text mit Begründung eintragen, sonst die Ursache beheben. Der Pre-Commit-Hook prüft den Build nicht (er wäre dafür zu langsam), die CI schon.
+- **Der gebaute Web-Client wird mitgeprüft** (Plan T16 und T18): `make addresses` baut den Client (`make web`) und ruft `check-addresses -build internal/webui/dist` auf. Im Build ist der Prüfer **strenger als im Quellcode**: Alles gilt dort als Anwendungscode (ein Dateiname mit `.dev.`/`.test.` stellt nichts frei), eine Ausnahme gilt nur für den **genau eingetragenen Wert** (eine URL und ein Name ohne Schema sind zwei Werte), eine Datei, die sich nicht als Text lesen lässt (NUL-Byte, Bild, Archiv), ist ein Verstoß (`<binär>`) und braucht eine ausdrückliche Ausnahme, und sehr lange Zeilen (Bündel!) werden vollständig geprüft. Der Build hat eine **eigene Ausnahmeliste** (`tools/check-addresses/ausnahmen-build.txt`), damit eine Ausnahme für den Build nie den Quellcode freistellt. Ohne Build bricht der Prüfer mit Fehler ab, statt still zu bestehen. Die Liste nennt vier Werte (mit und ohne Schema sechs Einträge), alle aus gebündelten Bibliotheken: die XML-Namensräume des W3C (SVG, MathML) und der Verweis in Reacts Fehlertexten auf die Fehlerseite der React-Entwickler sowie zwei Fehlalarme in minimiertem Code (Eigenschaftsnamen, die wie Domains aussehen). Die genauen Werte stehen mit Begründung in der Liste selbst. **Das sind Kennungen und Texte, keine Verbindungsziele**; der Build enthält keine Serveradresse. Aktualisierst du React oder fügst eine Bibliothek hinzu, kann ein neuer Treffer erscheinen: Dann den Treffer ansehen und nur bei einer Kennung oder einem Text mit Begründung eintragen, sonst die Ursache beheben. Der Pre-Commit-Hook prüft den Build nicht (er wäre dafür zu langsam), die CI schon.
 
 ## Neue Einstellung hinzufügen
 

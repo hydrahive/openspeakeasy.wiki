@@ -47,3 +47,8 @@
 - ["ADR 0008: Anwesenheit (online / offline)"](ADR-0008-Anwesenheit-online-offline)
 - ["ADR 0009: Anhänge"](ADR-0009-Anhaenge)
 - ["ADR 0010: Eigener Medienserver (SFU) auf Pion"](ADR-0010-Eigener-Medienserver-SFU-auf-Pion)
+- ["ADR 0011: Installation durch Fremde"](ADR-0011-Installation-durch-Fremde)
+- ["ADR 0012: Knoten, Agenten und Verzeichnis (Entwurf)"](ADR-0012-Knoten-Agenten-und-Verzeichnis-Entwurf)
+- [ADR 0013: Keine Föderation](ADR-0013-Keine-Foederation)
+- ["ADR 0014: Erweiterungsmodule (Entwurf)"](ADR-0014-Erweiterungsmodule-Entwurf)
+- ["ADR 0015: Name OpenSpeakeasy"](ADR-0015-Name-OpenSpeakeasy)

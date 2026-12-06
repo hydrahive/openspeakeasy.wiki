@@ -75,7 +75,7 @@ Wird ein **neuer Codebereich** angelegt (neues Paket, neuer Client), gehört **i
 
 ## Client-Anleitungen: feste Gliederung
 
-Jede Client-Anleitung (`vorlage: client`) enthält diese Abschnitte in dieser Reihenfolge. Die Vorlage liegt in [`docs/manual/_vorlagen/client.md`](https://github.com/hydrahive/shipit-connect/blob/main/docs/manual/_vorlagen/client.md):
+Jede Client-Anleitung (`vorlage: client`) enthält diese Abschnitte in dieser Reihenfolge. Die Vorlage liegt in [`docs/manual/_vorlagen/client.md`](https://github.com/hydrahive/openspeakeasy/blob/main/docs/manual/_vorlagen/client.md):
 
 1. Voraussetzungen
 2. Installation
@@ -94,11 +94,11 @@ Der gleiche Aufbau macht die Anleitungen vergleichbar: Wer die Web-Anleitung ken
 - **Vor dem Commit:** `make check` ausführen. Der Git-Hook prüft die Abdeckungsregel automatisch (Einrichtung: `make hooks`).
 - **Vor jedem Meilenstein-Abschluss:** Alle Seiten der betroffenen Bereiche durchgehen, Daten bei `geprüft` nur für wirklich geprüfte Seiten erneuern, `geplant`-Seiten auf `aktuell` setzen, sobald die Funktion existiert.
 - **Neue Meldung oder neue Einstellung:** erscheint automatisch in den erzeugten Seiten. Zusätzlich gehört eine Zeile in „Fehlerbehebung“ der betroffenen Anleitung, wenn Nutzer die Meldung sehen können.
-- **Jeder Meilenstein** endet mit einem Eintrag in [`CHANGELOG.md`](https://github.com/hydrahive/shipit-connect/blob/main/CHANGELOG.md) und einer Durchsicht der Spalte „Änderungen“ jeder betroffenen Client-Anleitung.
+- **Jeder Meilenstein** endet mit einem Eintrag in [`CHANGELOG.md`](https://github.com/hydrahive/openspeakeasy/blob/main/CHANGELOG.md) und einer Durchsicht der Spalte „Änderungen“ jeder betroffenen Client-Anleitung.
 
 ## Veröffentlichung und Autorenangabe
 
-Der Code liegt auf GitHub (`hydrahive/shipit-connect`, Zweig `main`). Bei jedem Push läuft derselbe Prüflauf wie lokal (`.github/workflows/check.yml`, ruft `make check` auf). Bei Pull Requests prüft er zusätzlich die Abdeckungsregel für alle Commits des Pull Requests.
+Der Code liegt auf GitHub (`hydrahive/openspeakeasy`, Zweig `main`). Bei jedem Push läuft derselbe Prüflauf wie lokal (`.github/workflows/check.yml`, ruft `make check` auf). Bei Pull Requests prüft er zusätzlich die Abdeckungsregel für alle Commits des Pull Requests.
 
 - Commits tragen als Autor eine **GitHub-noreply-Adresse**, keine interne oder private Adresse. Vor dem ersten Push in ein öffentliches Repository wird die Historie nach internen Namen durchsucht.
 - Mitwirkende stellen `git config user.name` und `git config user.email` auf ihre noreply-Adresse (GitHub: Einstellungen, E-Mail-Adressen, „Keep my email address private“).

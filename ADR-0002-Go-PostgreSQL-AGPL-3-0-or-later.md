@@ -11,8 +11,8 @@ Server in Go, Datenbank PostgreSQL. Eigener Code unter AGPL-3.0-or-later; Schema
 
 ## Begründung
 
-Go: eine statische Datei, einfache Nebenläufigkeit. PostgreSQL: Volltextsuche und Mehrbenutzerbetrieb. AGPL verhindert geschlossene Dienst-Forks; offene Schemata erleichtern fremde Clients und Bots. Siehe [Entwicklungsplan](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md), Abschnitt 1.3.
+Go: eine statische Datei, einfache Nebenläufigkeit. PostgreSQL: Volltextsuche und Mehrbenutzerbetrieb. AGPL verhindert geschlossene Dienst-Forks; offene Schemata erleichtern fremde Clients und Bots. Siehe [Entwicklungsplan](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md), Abschnitt 1.3.
 
 ## Folgen
 
-Abhängigkeiten werden einzeln mit Lizenz in [THIRD_PARTY.md](https://github.com/hydrahive/shipit-connect/blob/main/THIRD_PARTY.md) geführt. Bibliotheken mit unverträglicher Lizenz sind ausgeschlossen.
+Abhängigkeiten werden einzeln mit Lizenz in [THIRD_PARTY.md](https://github.com/hydrahive/openspeakeasy/blob/main/THIRD_PARTY.md) geführt. Bibliotheken mit unverträglicher Lizenz sind ausgeschlossen.

@@ -1,9 +1,9 @@
 <!-- wiki-sync: erzeugt aus docs/manual/konzepte/protokoll.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/manual/konzepte/protokoll.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/manual/konzepte/protokoll.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-06). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Protokoll und Schnittstellen im Überblick
 
-Die Planung legt sechs Nahtstellen fest, die früh feststehen müssen, damit spätere Funktionen eigenständig hinzukommen können. Begründung und Einzelheiten stehen im [Entwicklungsplan](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md) (Abschnitt 5.7), die Entscheidungen zu N2 bis N4 in [ADR 0004](ADR-0004-Ereignis-Huelle-Rechtefunktion-und-Echtzeit-Kanal) und [ADR 0005](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads) und [ADR 0006](ADR-0006-Direktnachrichten-Ungelesen-Zaehler-Erwaehnungen).
+Die Planung legt sechs Nahtstellen fest, die früh feststehen müssen, damit spätere Funktionen eigenständig hinzukommen können. Begründung und Einzelheiten stehen im [Entwicklungsplan](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md) (Abschnitt 5.7), die Entscheidungen zu N2 bis N4 in [ADR 0004](ADR-0004-Ereignis-Huelle-Rechtefunktion-und-Echtzeit-Kanal) und [ADR 0005](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads) und [ADR 0006](ADR-0006-Direktnachrichten-Ungelesen-Zaehler-Erwaehnungen).
 
 | Nr. | Nahtstelle | Stand |
 |---|---|---|
@@ -87,7 +87,7 @@ Die `event_id` ist der Hash über die **kanonische Form** der Felder `room_id`, 
 
 Wer ein Ereignis prüfen will:
 
-1. Den öffentlichen Schlüssel aus `GET /.well-known/shipit/server` lesen (`signing_key`, Ed25519, Base64url).
+1. Den öffentlichen Schlüssel aus `GET /.well-known/openspeakeasy/server` lesen (`signing_key`, Ed25519, Base64url).
 2. Bei einem Ereignis mit Inhalt: Den Inhalts-Hash aus `content_salt` und `content` neu bilden und mit `content_hash` vergleichen. Bei einem gelöschten Ereignis (`content_salt` leer) muss `content` gleich `{}` sein.
 3. Die kanonische Form bilden, hashen und mit `event_id` vergleichen.
 4. Die Signatur über die `event_id` prüfen.
@@ -166,8 +166,9 @@ Ein WebSocket unter `/api/v1/ws`. Jede Nachricht ist ein JSON-Textrahmen mit `"v
 - **Rechte gelten laufend:** Wird die Mitgliedschaft entzogen, endet die Zustellung für diesen Raum sofort (`unsubscribed`). Bei jedem `send` wird zusätzlich geprüft, ob die Sitzung noch gilt.
 - **Abgemeldete Sitzungen:** Eine ruhende Verbindung prüft alle 7 Sekunden, ob ihre Sitzung noch gilt und die Leitung noch lebt (Ping; Antwort binnen 4 Sekunden), und wird sonst geschlossen ([ADR 0008](ADR-0008-Anwesenheit-online-offline)).
 - **Grenzen:** 64 KiB je Nachricht des Clients (größere schließen die Verbindung), höchstens 20 gleichzeitige Verbindungen je Konto (die 21. bekommt 429), höchstens 200 Abonnements je Verbindung. Unbekannte Felder, ungültiges JSON, Binärrahmen und eine falsche Version schließen die Verbindung.
+- **Drosselung je Konto (Prüfbericht M1):** `send` ist auf `SPEAKEASY_RATE_MESSAGES_PER_SEC` (Standard 5/s) mit Puffer `SPEAKEASY_RATE_MESSAGES_BURST` (Standard 20) begrenzt, `call_start` auf `SPEAKEASY_RATE_CALLS_PER_SEC` (Standard ≈0,33/s, ein Versuch alle 3 s) mit Puffer `SPEAKEASY_RATE_CALLS_BURST` (Standard 3). Wird die Grenze überschritten, antwortet der Server mit dem Fehlercode `rate_limited` statt des üblichen `ack`. Details: [Betrieb](Server-betreiben).
 
-**Noch nicht vorhanden:** eine Begrenzung der Sendehäufigkeit. Anrufe stehen im Abschnitt „Anrufe und Medien“ unten.
+Anrufe stehen im Abschnitt „Anrufe und Medien“ unten.
 
 ## Anrufe und Medien
 
@@ -180,13 +181,13 @@ Ein privates Gespräch zwischen zwei Konten ([ADR 0010](ADR-0010-Eigener-Mediens
 - **Klingeln auf allen Verbindungen:** Alle offenen Verbindungen des Angerufenen bekommen `call_ring`; ein neu geöffneter Tab bekommt einen laufenden oder klingelnden Anruf sofort.
 - **Annehmen auf einer Verbindung beendet das Klingeln auf den anderen:** Im Browser gemessen **0,02 s** (Grenze im Plan: 1 s, Test T11).
 - **Ein Anruf je Konto.** Gründe für eine Abweisung: `call_busy`, `call_offline`, `call_self`, `forbidden`. Ruft B den A an, während A bei B anklingelt, gilt das als Annehmen.
-- **Fristen:** Klingeln 30 Sekunden (`timeout`); im aktiven Anruf 10 Sekunden ohne Verbindung einer Seite (`gone`).
+- **Fristen:** Klingeln 30 Sekunden (`timeout`); im aktiven Anruf 10 Sekunden ohne Verbindung einer Seite (`gone`). Schließt der Anrufer beim Klingeln seinen letzten Tab, endet das Klingeln deswegen nicht; nimmt der Angerufene danach an, beginnen die 10 Sekunden mit dem Annehmen (im Test belegt).
 - **Fremde erfahren nichts:** Wer nicht an einem Anruf beteiligt ist, bekommt `call_not_found`, auch für fremde Kennungen, die es gibt.
 - **Rechte:** Die Aktionen `call.start`, `call.answer` und `voice.connect` laufen über `rights.Can` und werden beim Annehmen und beim Medienbeitritt geprüft. Ein gesperrtes Konto wird sofort abgewiesen.
 
 **Das Fähigkeits-Token (N5)** für `media_join` enthält Sitzung, Benutzername, Recht zum Senden und zum Empfangen und den Ablauf. Es ist mit HMAC-SHA256 signiert und gilt **5 Minuten**. Der Medienserver prüft nur das Token und kennt keine Konten.
 
-**Medien (N6):** Eine Sitzung gehört zu einem Anruf und hat Teilnehmer. Jeder Audio-Track (nur Opus) geht an alle **anderen** Teilnehmer, die Nutzlast unverändert. Der Server schickt ein eigenes Angebot, wenn sich Tracks ändern; bei einer Kollision gewinnt der Server, der Client nimmt sein Angebot zurück. Ein ICE-Neustart durch den Client wird wie jedes Angebot beantwortet. Die Fehlercodes des Medienteils sind `media_unavailable`, `media_join_failed`, `media_not_joined` und `media_signal_failed`.
+**Medien (N6):** Eine Sitzung gehört zu einem Anruf und hat Teilnehmer. Jeder Audio-Track (nur Opus) geht an alle **anderen** Teilnehmer, die Nutzlast unverändert. Der Server schickt ein eigenes Angebot, wenn sich Tracks ändern; bei einer Kollision gewinnt der Server, der Client nimmt sein Angebot zurück. Beantwortet der Client ein Angebot mit einer Antwort, die inhaltlich zwar gültig, aber doppelt oder verspätet ist (z. B. eine Wiederholung nach kurzer Wiederverbindung), meldet der Server nur den Fehler und behält den Teilnehmer. Nur wenn die Antwort die Aushandlung wirklich unbrauchbar macht — die Verbindung bliebe sonst für immer mit einem offenen eigenen Angebot stehen (`have-local-offer`, Pion kann aus diesem Zustand nicht zurückrollen, gemessen) —, beendet der Server diesen Teilnehmer und meldet es dem Anruf-Verwalter wie einen Medienverlust. Das Protokoll erlaubt dem Client danach, mit `media_join` neu beizutreten; **der Web-Client tut das aber (Stand dieses Dokuments) nicht von selbst** — er bricht ab, solange noch eine Sitzung läuft, und würde dem Nutzer den Anruf als beendet anzeigen, statt automatisch neu beizutreten. Ein ICE-Neustart durch den Client wird wie jedes Angebot beantwortet. Die Fehlercodes des Medienteils sind `media_unavailable`, `media_join_failed`, `media_not_joined` und `media_signal_failed`.
 
 **Noch nicht vorhanden:** Video, Gruppen, Bildschirmfreigabe, ein Relay für Netze, die nur Port 443 erlauben, und Ende-zu-Ende-Verschlüsselung der Medien.
 
@@ -206,7 +207,7 @@ Die **Lesemarke** setzt `PUT /api/v1/rooms/{room}/read` mit `{"seq": N}`. Sie **
 
 Eine Datei wird in zwei Schritten gesendet ([ADR 0009](ADR-0009-Anhaenge)): `POST /api/v1/rooms/{room}/attachments?name=…` mit der Datei als rohem Rumpf liefert `id`, `name`, `size` und `type`; diese vier Angaben stehen danach in `content.attachments` der Nachricht. Beim Senden prüft der Server, dass jeder Anhang vom Absender stammt, zu **diesem** Raum gehört, noch frei ist und in Name, Größe und Typ stimmt; sonst scheitert die Nachricht mit 409 (`attachment_unavailable` oder `attachment_mismatch`) und nichts bleibt halb verknüpft.
 
-- **Grenzen:** 25 MiB (26 214 400 Bytes) je Datei, 413 darüber (auch ohne Längenangabe der Anfrage); leere Datei 400; höchstens 10 Anhänge je Nachricht; höchstens 20 noch nicht gesendete Uploads je Konto (429).
+- **Grenzen:** 25 MiB (26 214 400 Bytes) je Datei, 413 darüber (auch ohne Längenangabe der Anfrage); leere Datei 400; höchstens 10 Anhänge je Nachricht; höchstens 20 noch nicht gesendete Uploads je Konto (429), auch bei gleichzeitigen Uploads; Drosselung `SPEAKEASY_RATE_UPLOADS_PER_SEC` (Standard 2/s, Puffer 10, 429 `rate_limited`); Tageskontingent `SPEAKEASY_ATTACH_QUOTA_MB` (Standard 500 MiB je 24 h, 429 `quota_exceeded`, auch bei gleichzeitigen Uploads, Prüfbericht M2); Mindest-Freispeicher `SPEAKEASY_ATTACH_MIN_FREE_MB` (Standard 1024 MiB, 507 unabhängig vom Kontingent, Prüfbericht M2).
 - **Typ:** wird aus den ersten Bytes erkannt, nicht aus Angaben des Clients. Nur PNG, JPEG, GIF und WebP werden angezeigt, alles andere ist Download.
 - **Name:** ohne Pfad (auch Windows-Pfade), ohne Steuer- und Umkehrzeichen, höchstens 200 Zeichen.
 - **Link:** `GET /api/v1/attachments/{id}/link` (Leserecht im Raum nötig) liefert einen **Pfad**, der **5 Minuten** gilt. Er trägt eine Signatur über Datei, Konto und Frist; keine dieser drei Angaben lässt sich austauschen.

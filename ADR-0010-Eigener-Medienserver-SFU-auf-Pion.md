@@ -1,5 +1,5 @@
 <!-- wiki-sync: erzeugt aus docs/adr/0010-medienserver.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/adr/0010-medienserver.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/adr/0010-medienserver.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-06). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # ADR 0010: Eigener Medienserver (SFU) auf Pion
 
@@ -30,7 +30,7 @@ Anrufe liegen **nur im Arbeitsspeicher** (wie die Anwesenheit). Der Anruf-Verwal
 - Ein Anruf je Konto gleichzeitig. „Besetzt“, wenn das Ziel schon in einem Anruf ist. Anruf an sich selbst und an ein Konto ohne offene Verbindung scheitern.
 - **Klingeln auf allen offenen Verbindungen** des Angerufenen. Nimmt eine an, hören die anderen mit dem Grund `answered_elsewhere` auf (T11: gemessen 0,02 s im Browser, Grenze 1 s).
 - **Gegenanruf:** Ruft B den A an, während A gerade B anklingelt, gilt das als Annehmen. Begründung: In dieser Lage rufen sich zwei Menschen fast immer gleichzeitig an. Ein zweiter Anruf wäre nur verwirrend.
-- Klingeln endet nach **30 s** („nicht angenommen“). Ist im aktiven Anruf eine Seite weder per WebSocket noch per Medienverbindung erreichbar, endet er nach **10 s** („Verbindung verloren“).
+- Klingeln endet nach **30 s** („nicht angenommen“). Ist im aktiven Anruf eine Seite weder per WebSocket noch per Medienverbindung erreichbar, endet er nach **10 s** („Verbindung verloren“). Fehlte eine Seite schon beim Annehmen (der Anrufer schloss beim Klingeln den letzten Tab), beginnt die Frist mit dem Annehmen.
 - Wer nicht Teil eines Anrufs ist, bekommt `call_not_found`, nicht `call_not_participant`: Ein Fremder soll nicht erfahren, ob eine fremde Anruf-Kennung existiert.
 
 ### 5. Signalisierung über den vorhandenen WebSocket
@@ -39,11 +39,11 @@ Neue Nachrichten (`call_*`, `media_join`, `media_signal`) laufen über denselben
 
 ### 6. Angebotskollision: der Server gewinnt
 
-Schickt der Server ein Angebot (weil ein Track hinzukommt), während der Client gerade ein eigenes schickt, ignoriert der Server das Angebot des Clients. Der Client (die „höfliche“ Seite im Sinn der Perfect Negotiation) rollt sein Angebot zurück und beantwortet das des Servers. Der Server serialisiert die Aushandlung je Teilnehmer. Ein Teilnehmer, der einer laufenden Sitzung beitritt, bekommt seine Rückrufe **vor** der Weiterleitung der schon laufenden Tracks gesetzt, sonst ginge das erste Angebot ins Leere und die Aushandlung bliebe hängen.
+Schickt der Server ein Angebot (weil ein Track hinzukommt), während der Client gerade ein eigenes schickt, ignoriert der Server das Angebot des Clients. Der Client (die „höfliche“ Seite im Sinn der Perfect Negotiation) rollt sein Angebot zurück und beantwortet das des Servers. Der Server serialisiert die Aushandlung je Teilnehmer. Eine Antwort, die die Aushandlung wirklich unbrauchbar macht — die Verbindung bliebe sonst für immer mit einem offenen eigenen Angebot stehen (Zustand „have-local-offer“) —, beendet den Teilnehmer: Pion lässt aus diesem Zustand kein lokales Zurückrollen zu (gemessen), ein halber Zustand würde alle weiteren Angebote still blockieren. Eine Antwort, die nur deshalb scheitert, weil sie doppelt oder verspätet eintrifft (der Zustand ist danach weiter `stable`, nicht `have-local-offer`), beendet den Teilnehmer dagegen **nicht** mehr; sie wird nur gemeldet (Prüfbericht N2, cffa67f nachgebessert). Ein Teilnehmer, der einer laufenden Sitzung beitritt, bekommt seine Rückrufe **vor** der Weiterleitung der schon laufenden Tracks gesetzt, sonst ginge das erste Angebot ins Leere und die Aushandlung bliebe hängen.
 
 ### 7. Ein Port für UDP und TCP
 
-Der Medienserver belegt **einen** Port (`SHIPIT_MEDIA_PORT`, Standard 7881) für UDP und für TCP. Die Firewall braucht eine Regel für beide Protokolle. Die Adressen, die er als Kandidaten meldet, kommen aus der Konfiguration (`SHIPIT_MEDIA_PUBLIC_IPS`) oder, wenn nichts gesetzt ist, aus den Schnittstellen des Rechners. Loopback gibt es nur mit `SHIPIT_MEDIA_ALLOW_LOOPBACK=true` (Tests, lokale Entwicklung). Ein belegter Port ist ein klarer Startfehler. Der Medienserver startet erst **nach** der Verzweigung der Befehle (`shipitd invite` und Verwandte laufen neben dem Server und dürfen den Port nicht belegen).
+Der Medienserver belegt **einen** Port (`SPEAKEASY_MEDIA_PORT`, Standard 7881) für UDP und für TCP. Die Firewall braucht eine Regel für beide Protokolle. Die Adressen, die er als Kandidaten meldet, kommen aus der Konfiguration (`SPEAKEASY_MEDIA_PUBLIC_IPS`) oder, wenn nichts gesetzt ist, aus den Schnittstellen des Rechners. Loopback gibt es nur mit `SPEAKEASY_MEDIA_ALLOW_LOOPBACK=true` (Tests, lokale Entwicklung). Ein belegter Port ist ein klarer Startfehler. Der Medienserver startet erst **nach** der Verzweigung der Befehle (`speakeasyd invite` und Verwandte laufen neben dem Server und dürfen den Port nicht belegen).
 
 ### 8. Wahl der Route im Log
 
@@ -63,5 +63,5 @@ Beim Verbindungsaufbau schreibt der Server je Teilnehmer die gewählte Route ins
 
 - Neue Abhängigkeiten sind Go-Module (Pion und seine Module, alle MIT, BSD-3 oder Go-Lizenz). Sie gehören in `THIRD_PARTY` (Scheibe 7).
 - Neue Rechte-Aktionen: `call.start`, `call.answer`, `voice.connect`. In M1 darf jedes aktive Konto ein anderes anrufen (wie `dm.create`).
-- Neue Einstellungen: `SHIPIT_MEDIA_PORT`, `SHIPIT_MEDIA_PUBLIC_IPS`, `SHIPIT_MEDIA_ALLOW_LOOPBACK`.
+- Neue Einstellungen: `SPEAKEASY_MEDIA_PORT`, `SPEAKEASY_MEDIA_PUBLIC_IPS`, `SPEAKEASY_MEDIA_ALLOW_LOOPBACK`.
 - Der Web-Client holt beim Start über `GET /config`, ob Anrufe verfügbar sind (`calls_enabled`) und welche ICE-Server er nutzen soll (`ice_servers`, in M1 leer).

@@ -1,11 +1,11 @@
 <!-- wiki-sync: erzeugt aus docs/manual/README.md (nicht von Hand ändern) -->
 > Diese Seite wird automatisch aus `docs/manual/README.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
-# Handbuch shipit-connect
+# Handbuch OpenSpeakeasy
 
-shipit-connect ist ein selbst gehosteter Messenger für Coding-Communities: Text, Sprache und später Video, Bildschirmfreigabe, gemeinsamer Editor und Fernhilfe. Jeder Betreiber hostet seinen eigenen Server; langfristig können unabhängige Server Räume teilen.
+OpenSpeakeasy ist ein selbst gehostetes Kommunikationssystem, das mehrere Teams auf eigenen Servern installieren können. Jeder Server ist ein **Knoten** mit eigenen Konten, Räumen und Daten. Menschen nutzen ihn im Web (Desktop- und Mobil-Clients sind geplant); Agenten sollen ihn über eine API und MCP benutzen (**geplant**, Entwurf: [ADR 0012](ADR-0012-Knoten-Agenten-und-Verzeichnis-Entwurf)). Funktionen: Text, Sprache und später Video, Bildschirmfreigabe, gemeinsamer Editor und Fernhilfe. Jeder Betreiber hostet seinen eigenen Server; Server teilen keine Räume ([ADR 0013](ADR-0013-Keine-Foederation)), ein Client verbindet sich aber mit mehreren Servern (geplant, M7).
 
-> **Wo steht das Projekt?** Es ist im Aufbau (Meilenstein M1, Scheibe 1 von mehreren). Heute gibt es: einen Server mit geprüfter Konfiguration, festgeschriebenem Servernamen, PostgreSQL-Anbindung, **Konten, Anmeldung und Einladungen** sowie einen **Web-Client** dafür. Es gibt **noch keine Nachrichten, Kanäle und Anrufe.** Jede Seite trägt im Kopf ihren Stand; Seiten über Nichtvorhandenes sind als **geplant** gekennzeichnet. Der Gesamtfahrplan steht im [Entwicklungsplan](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md).
+> **Wo steht das Projekt?** Es ist im Aufbau (Meilenstein M1, noch nicht abgenommen: [Abnahmematrix](Entwicklung-Abnahmematrix-Meilenstein-M1-T1-bis-T18)). Heute gibt es einen Server (Knoten) mit Konten, Einladungen, Anmeldung, Räumen, Textnachrichten in Echtzeit, Direktnachrichten, Anhängen, Anwesenheit, Sicherung und einem **privaten Sprachgespräch** zwischen zwei Nutzern, dazu einen **Web-Client**. Das alles ist auf **einem Rechner** im Test belegt; ein Gespräch aus zwei getrennten Netzen und der Betrieb auf einem fremden Rechner sind **nicht** belegt. **Noch nicht gebaut** sind der Installationsassistent, Desktop- und Mobil-Clients, der Agenten-Zugang, MCP und der Austausch zwischen Knoten. Jede Seite trägt im Kopf ihren Stand; Seiten über Nichtvorhandenes sind als **geplant** gekennzeichnet. Der Gesamtfahrplan steht im [Entwicklungsplan](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md).
 
 ## Ich betreibe einen Server
 
@@ -41,7 +41,7 @@ Hier entstehen Anleitungen, sobald die Funktionen existieren, zum Beispiel „Je
 - [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
 - [Adressregel: keine festen Adressen im Code](Entwicklung-Adressregel-keine-festen-Adressen-im-Code)
 - [Abhängigkeiten von Dritten (T15)](Entwicklung-Abhaengigkeiten-von-Dritten-T15)
-- [Mitmachen](https://github.com/hydrahive/shipit-connect/blob/main/CONTRIBUTING.md)
+- [Mitmachen](https://github.com/hydrahive/openspeakeasy/blob/main/CONTRIBUTING.md)
 
 ## So liest du den Stand einer Seite
 

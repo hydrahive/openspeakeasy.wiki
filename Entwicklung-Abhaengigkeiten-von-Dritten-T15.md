@@ -3,7 +3,7 @@
 
 # Abhängigkeiten von Dritten
 
-Jede Abhängigkeit steht in [THIRD_PARTY.md](https://github.com/hydrahive/shipit-connect/blob/main/THIRD_PARTY.md) mit **Zweck** und **Lizenz**. Das gilt für Go-Module und für npm-Pakete, direkt und indirekt (Plan, Test T15).
+Jede Abhängigkeit steht in [THIRD_PARTY.md](https://github.com/hydrahive/openspeakeasy/blob/main/THIRD_PARTY.md) mit **Zweck** und **Lizenz**. Das gilt für Go-Module und für npm-Pakete, direkt und indirekt (Plan, Test T15).
 
 ## Die Regel
 

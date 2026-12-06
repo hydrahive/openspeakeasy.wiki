@@ -7,7 +7,7 @@ Datum: 2026-12-05 · Status: gilt (gebaut und geprüft)
 
 > **Teilweise ersetzt durch [ADR 0005](ADR-0005-Loeschen-entfernt-den-Inhalt-Bearbeiten-Threads):** Die `event_id` wird nicht mehr über `content`, sondern über `content_hash` gebildet, und Ereignisse sind nicht mehr unveränderlich (Löschen schwärzt den Inhalt). Alles Übrige gilt weiter.
 
-Diese Entscheidung legt die Nahtstellen N2, N3 und N4 des [Entwicklungsplans](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md) (Abschnitt 5.7) so fest, wie sie in M1 gebaut werden. Die Felder der Hülle sind genau die des Plans; es kommen keine hinzu.
+Diese Entscheidung legt die Nahtstellen N2, N3 und N4 des [Entwicklungsplans](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md) (Abschnitt 5.7) so fest, wie sie in M1 gebaut werden. Die Felder der Hülle sind genau die des Plans; es kommen keine hinzu.
 
 ## Entscheidungen
 
@@ -23,7 +23,7 @@ Felder: `event_id`, `room_id`, `seq`, `sender`, `device_id`, `type`, `content`, 
 - **`sig`** ist in M1 die Ed25519-Signatur **des Servers** über die `event_id`. Die Signatur des **Absenders** (Geräteschlüssel) kommt mit M2; dann bekommt `sig` seine endgültige Bedeutung. Die Signatur des Servers beweist: dieser Server hat das Ereignis in dieser Reihenfolge angenommen. Sie schützt **nicht** davor, dass der Betreiber selbst Ereignisse erfindet.
 - **`device_id`** ist in M1 aus der Sitzung abgeleitet (`D` + 16 Hexzeichen eines Hashes). Sie verrät keine laufende Nummer.
 - **`ts`** sind Millisekunden seit 1970 nach der **Datenbankuhr**.
-- Der **Signaturschlüssel** wird beim ersten Start erzeugt und in der **Datenbank** abgelegt (Tabelle `server_keys`), nicht im Datenverzeichnis. Dadurch gehören Schlüssel und Ereigniskette immer zusammen. Folge: **Ein Datenbankabzug enthält den privaten Signaturschlüssel** und muss wie ein Geheimnis behandelt werden. Der öffentliche Schlüssel steht in `/.well-known/shipit/server`.
+- Der **Signaturschlüssel** wird beim ersten Start erzeugt und in der **Datenbank** abgelegt (Tabelle `server_keys`), nicht im Datenverzeichnis. Dadurch gehören Schlüssel und Ereigniskette immer zusammen. Folge: **Ein Datenbankabzug enthält den privaten Signaturschlüssel** und muss wie ein Geheimnis behandelt werden. Der öffentliche Schlüssel steht in `/.well-known/openspeakeasy/server`.
 
 ### 2. Rechte (N3)
 
@@ -53,7 +53,7 @@ Ein WebSocket unter `/api/v1/ws`, Nachrichten als JSON-Textrahmen, jede mit `"v"
 
 ## Begründung
 
-Die Hülle wird früh festgelegt, weil Verschlüsselung (M2), Föderation (M8) und alle Clients an ihr hängen. Dass der Server die Reihenfolge allein bestimmt ([ADR 0003](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum)), macht eine lückenlose `seq` möglich und damit eine einfache Fortsetzung. Die Datenbank als einzige Quelle der Zustellung ist langsamer als ein Zwischenspeicher im Arbeitsspeicher, aber **nicht verlierbar**; bei der erwarteten Größe (eine Community) ist das richtig.
+Die Hülle wird früh festgelegt, weil Verschlüsselung (M2) und alle Clients an ihr hängen. Dass der Server die Reihenfolge allein bestimmt ([ADR 0003](ADR-0003-Ein-massgeblicher-Heimserver-pro-Raum), abgelöst durch [ADR 0013](ADR-0013-Keine-Foederation): keine Föderation), macht eine lückenlose `seq` möglich und damit eine einfache Fortsetzung. Die Datenbank als einzige Quelle der Zustellung ist langsamer als ein Zwischenspeicher im Arbeitsspeicher, aber **nicht verlierbar**; bei der erwarteten Größe (eine Community) ist das richtig.
 
 ## Folgen
 

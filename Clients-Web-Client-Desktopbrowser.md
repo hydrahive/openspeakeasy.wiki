@@ -1,5 +1,5 @@
 <!-- wiki-sync: erzeugt aus docs/manual/clients/web.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/manual/clients/web.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/manual/clients/web.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-06). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Web-Client (Desktopbrowser)
 
@@ -11,7 +11,7 @@ Der Web-Client läuft im Browser und wird vom Server selbst ausgeliefert. Es gib
 
 - Ein aktueller Desktopbrowser. Geprüft ist bisher **nur Chromium** (automatische Browser-Tests). Firefox, Safari und Edge sind **nicht geprüft**.
 - Die Adresse deines Servers oder ein Einladungslink.
-- Der Server muss über `https` erreichbar sein. Das Anmelde-Cookie trägt das Präfix `__Host-`; Browser nehmen so ein Cookie nur über `https` an. Nur für lokale Entwicklung erlaubt der Server `http` ([Konfigurationsreferenz](Server-Konfigurationsreferenz), `SHIPIT_ALLOW_INSECURE_HTTP`).
+- Der Server muss über `https` erreichbar sein. Das Anmelde-Cookie trägt das Präfix `__Host-`; Browser nehmen so ein Cookie nur über `https` an. Nur für lokale Entwicklung erlaubt der Server `http` ([Konfigurationsreferenz](Server-Konfigurationsreferenz), `SPEAKEASY_ALLOW_INSECURE_HTTP`).
 
 ## Installation
 
@@ -21,12 +21,12 @@ Keine Installation: Öffne die Adresse des Servers im Browser.
 
 ### Konto anlegen
 
-Ein Konto bekommst du nur mit einem **Einladungslink**. Er sieht so aus: `https://<server>/#/einladung/<langer Code>`. Den Link erstellt der Besitzer des Servers (siehe unten) oder, bei der allerersten Einrichtung, der Betreiber mit dem Befehl `shipitd invite -role owner` ([Server betreiben](Server-betreiben)).
+Ein Konto bekommst du nur mit einem **Einladungslink**. Er sieht so aus: `https://<server>/#/einladung/<langer Code>`. Den Link erstellt der Besitzer des Servers (siehe unten) oder, bei der allerersten Einrichtung, der Betreiber mit dem Befehl `speakeasyd invite -role owner` ([Server betreiben](Server-betreiben)).
 
 1. Öffne den Einladungslink. Es erscheint die Seite **Konto anlegen**.
 2. Wähle einen **Benutzernamen**: 3 bis 32 Zeichen, nur `a–z`, `0–9`, Punkt, Unterstrich und Bindestrich, am Anfang ein Buchstabe oder eine Ziffer. Groß- und Kleinschreibung wird nicht unterschieden (`Anna` wird `anna`). Darunter siehst du sofort deine Kennung, zum Beispiel `@anna:chat.example.org`.
 3. Wähle einen **Anzeigenamen** (1 bis 64 Zeichen) und ein **Passwort** (mindestens 10 Zeichen, höchstens 256 Bytes). Es gibt keine Pflicht zu Sonderzeichen; ein langer Satz ist besser als ein kurzes kompliziertes Passwort. Das Passwort darf nicht aus einem einzigen wiederholten Zeichen bestehen und nicht dem Benutzernamen ähneln.
-4. Wiederhole das Passwort und wähle **Konto anlegen**. Du bist danach angemeldet und siehst die Startseite („Hallo …“).
+4. Wiederhole das Passwort und wähle **Konto anlegen**. Du bist danach angemeldet und siehst die Startseite („Willkommen“).
 
 Der Code verschwindet danach aus der Adresszeile des Browsers, damit er nicht im Verlauf oder in einer Bildschirmfreigabe stehen bleibt.
 
@@ -36,15 +36,28 @@ Kennt der Server das Token gar nicht (Tippfehler im Link, Link abgeschnitten), m
 
 Öffne die Adresse des Servers, gib Benutzername und Passwort ein und wähle **Anmelden**. Bei falschem Passwort **und** bei unbekanntem Benutzernamen erscheint dieselbe Meldung („Benutzername oder Passwort falsch.“). Das ist Absicht: Niemand soll herausfinden können, welche Konten es gibt.
 
-Nach **10 Fehlversuchen innerhalb von 10 Minuten** (je Benutzername und je Adresse) sperrt der Server die Anmeldung zeitweise und nennt, wie lange du warten musst.
+Nach **10 Fehlversuchen innerhalb von 10 Minuten** (je Benutzername und je Adresse) sperrt der Server die Anmeldung zeitweise und nennt, wie lange du warten musst. Dasselbe gilt für ein falsch eingegebenes **aktuelles Passwort** beim Ändern des Passworts.
 
 ## Bedienung
 
-Das Menü oben enthält: **Geräte**, **Passwort**, **Abmelden** und, nur für Besitzer, **Einladungen**. Die Startseite zeigt die **Räume**, die du sehen darfst.
+Es gibt **keine Kopfleiste und keine Fußzeile** mehr. Geräte, Passwort, Abmelden (und, nur für Besitzer, Einladungen) sowie die Serverversion stehen im **Menü hinter dem Zahnrad** in der Nutzerleiste unten links (Klick auf ⚙ neben deinem Namen).
+
+### Aufbau der Seite
+
+Angemeldet zeigt der Client vier Bereiche nebeneinander (an Discord und TeamSpeak angelehnt, Entwurf abgenommen):
+
+- **Server-Leiste** (ganz links, schmal): zeigt den Namen deines Servers als Kürzel. Es gibt heute nur den eigenen Server; mehrere Serverkonten in einem Client sind geplant (M7) und erscheinen hier gedämpft als Vorschau, siehe [Vorschau geplanter Funktionen](#vorschau-geplanter-funktionen).
+- **Kanalliste** (links daneben): deine **Räume** und **Direktnachrichten** in zwei Kategorien, mit Zähler-Abzeichen für Ungelesenes und Erwähnungen, dem gerade offenen Raum hervorgehoben. Ein **„+“ neben der Kategorie** öffnet einen Dialog: bei „Räume“ zum Anlegen eines Raums (nur Besitzer), bei „Direktnachrichten“ zur Suche nach einer Person. Darunter stehen, falls eingeschaltet, die gedämpften Einträge der [Vorschau geplanter Funktionen](#vorschau-geplanter-funktionen). Unten steht die **Nutzerleiste** mit deinem Namen, deiner Anwesenheit und dem Zahnrad-Menü.
+- **Hauptbereich** (Mitte): Verlauf und Eingabefeld des gerade offenen Raums. Ohne offenen Raum zeigt er eine schlichte Begrüßung im selben Rahmen; das Anlegen eines Raums oder einer Direktnachricht läuft über die „+“-Knöpfe der Kanalliste. Der Hinweis „Nicht Ende-zu-Ende verschlüsselt“ steht hier (und während eines Gesprächs in der Anrufleiste), nicht mehr in einer app-weiten Fußzeile.
+- **Mitgliederliste** (rechts, nur bei Räumen, nicht bei Direktnachrichten): wer den Raum lesen darf, getrennt nach **Online** und **Offline**, mit Avatar (Initialen auf farbigem Grund) und Anwesenheitspunkt.
+
+In einem schmalen Fenster (Smartphone-Breite) wird die Mitgliederliste ausgeblendet, damit Verlauf und Eingabe nutzbar bleiben; die übrige Bedienung ändert sich nicht.
+
+Anmeldung, Registrierung, Geräte, Einladungen und Passwort stehen in eigenen, einfachen Karten ohne diese vier Bereiche.
 
 ### Räume und Nachrichten
 
-**Räume** sind entweder *offen* (jedes Konto auf diesem Server darf lesen und schreiben) oder *privat* (nur eingetragene Mitglieder). Die Startseite listet alle offenen Räume und deine privaten. Ein Klick öffnet den Raum.
+**Räume** sind entweder *offen* (jedes Konto auf diesem Server darf lesen und schreiben) oder *privat* (nur eingetragene Mitglieder). Sie stehen in der Kanalliste links. Ein Klick öffnet den Raum.
 
 - **Schreiben:** Text ins Feld „Nachricht“ eingeben. **Enter** sendet, **Umschalt+Enter** macht eine neue Zeile. Zeilenumbrüche und Einrückungen bleiben erhalten. Eine Nachricht darf höchstens 16 384 Bytes lang sein und nicht leer sein.
 - **Lesen:** Neue Nachrichten erscheinen in allen offenen Fenstern sofort, ohne dass du neu laden musst. Beim Öffnen siehst du die jüngsten 50 Nachrichten; **Ältere Nachrichten laden** holt die davor, bis zum Anfang des Raums.
@@ -57,12 +70,12 @@ Das Menü oben enthält: **Geräte**, **Passwort**, **Abmelden** und, nur für B
 - **Fäden (Antworten):** Unter jeder Nachricht steht **Antworten** (oder „1 Antwort“, „N Antworten“). Ein Klick öffnet rechts den **Faden** mit der Ursprungsnachricht, den Antworten und einem eigenen Feld „Antwort“. Antworten erscheinen **nicht im Hauptverlauf**; am Ursprung steht der Zähler, und er zählt gelöschte Antworten nicht mit. Auf eine Antwort lässt sich nicht antworten (keine Fäden in Fäden). Wird die Ursprungsnachricht gelöscht, bleiben die Antworten sichtbar, neue sind nicht mehr möglich. Der Faden lässt sich mit **Faden schließen** schließen.
 - **Codeblöcke:** Text zwischen zwei Zeilen mit je drei Gravis-Zeichen (```) ist ein Codeblock; hinter dem öffnenden Zaun steht optional die Sprache (zum Beispiel ```go). Die Darstellung hat feste Schrift, **Hervorhebung** (Schlüsselwörter, Zeichenketten, Zahlen, Kommentare) für Go, JavaScript/TypeScript, Python, Shell, JSON, SQL und Rust und eine Schaltfläche **Kopieren**. Kopieren liefert **genau den Quelltext** (Zeilenumbrüche, Tabs und Leerzeichen am Zeilenende bleiben, im Browser-Test geprüft). Unbekannte Sprachen werden ohne Färbung gezeigt. Fehlt der schließende Zaun, reicht der Block bis zum Ende der Nachricht. Code im Text steht zwischen einzelnen Gravis-Zeichen (`so`). Die Hervorhebung ist **einfach** und kein Ersatz für die Farben eines Editors; bei Sonderfällen kann sie falsch färben, der Text selbst bleibt unverändert.
 - **Diff:** Ein Block mit der Sprache `diff` oder `patch` färbt hinzugefügte Zeilen (`+`), entfernte (`-`), Kopfzeilen und Abschnittsmarken. Der Text bleibt unverändert und lässt sich kopieren.
-- **Direktnachrichten:** Auf der Startseite suchst du unter **Direktnachrichten** mit **Suchen** ein Konto (Anfang des Benutzernamens oder Teil des Anzeigenamens; leer lassen zeigt die ersten Konten). **Direktnachricht** neben einem Treffer öffnet die Unterhaltung; es gibt für zwei Konten **genau eine**, auch wenn beide sie gleichzeitig beginnen. Der andere sieht sie sofort in seiner Liste, ohne Neuladen. In der Liste steht der Name des Gegenübers. **Niemand sonst kann sie lesen, auch kein Besitzer.** Sie lässt sich nicht löschen und die Teilnehmer lassen sich nicht ändern. Nachrichten darin lassen sich wie anderswo bearbeiten, löschen und in Fäden beantworten.
-- **Ungelesen:** Neben jedem Raum und jeder Direktnachricht steht die **Zahl der ungelesenen Nachrichten** anderer, bei Erwähnungen von dir zusätzlich eine rote **@-Zahl**. Der Titel des Browser-Tabs zeigt die Summe: „(3) shipit-connect“ (ab 100: „99+“). Öffnest du einen Raum, gilt er als gelesen, **auf allen deinen Geräten und Tabs gleichzeitig**. Ein Raum, der in einem **verdeckten Tab** offen ist, gilt **nicht** als gelesen; erst wenn der Tab wieder sichtbar ist. Gelöschte Nachrichten, Bearbeitungen und deine eigenen Nachrichten zählen nicht. Ein neues Konto beginnt nicht mit den alten Nachrichten als „ungelesen“; bei einem privaten Raum zählt, was nach deiner Aufnahme geschrieben wurde.
+- **Direktnachrichten:** Ohne offenen Raum (Begrüßungsseite) suchst du unter **Direktnachricht beginnen** mit **Suchen** ein Konto (Anfang des Benutzernamens oder Teil des Anzeigenamens; leer lassen zeigt die ersten Konten). **Direktnachricht** neben einem Treffer öffnet die Unterhaltung; es gibt für zwei Konten **genau eine**, auch wenn beide sie gleichzeitig beginnen. Der andere sieht sie sofort in seiner Kanalliste, ohne Neuladen. Dort steht der Name des Gegenübers mit Anwesenheitspunkt. **Niemand sonst kann sie lesen, auch kein Besitzer.** Sie lässt sich nicht löschen und die Teilnehmer lassen sich nicht ändern. Nachrichten darin lassen sich wie anderswo bearbeiten, löschen und in Fäden beantworten.
+- **Ungelesen:** Neben jedem Raum und jeder Direktnachricht steht die **Zahl der ungelesenen Nachrichten** anderer, bei Erwähnungen von dir zusätzlich eine rote **@-Zahl**. Der Titel des Browser-Tabs zeigt die Summe: „(3) OpenSpeakeasy“ (ab 100: „99+“). Öffnest du einen Raum, gilt er als gelesen, **auf allen deinen Geräten und Tabs gleichzeitig**. Ein Raum, der in einem **verdeckten Tab** offen ist, gilt **nicht** als gelesen; erst wenn der Tab wieder sichtbar ist. Gelöschte Nachrichten, Bearbeitungen und deine eigenen Nachrichten zählen nicht. Ein neues Konto beginnt nicht mit den alten Nachrichten als „ungelesen“; bei einem privaten Raum zählt, was nach deiner Aufnahme geschrieben wurde.
 - **Erwähnen:** Tippst du in einem Eingabefeld **@**, erscheint eine Auswahl der Personen, die **diesen Raum lesen dürfen** (nicht du selbst). Mit **Pfeil auf/ab** wählst du, **Enter** oder **Tab** übernimmt (Enter sendet dabei nicht), **Escape** schließt die Auswahl. Die erwähnte Person bekommt eine @-Zahl, ihr Name ist in der Nachricht hervorgehoben, bei ihr selbst stärker. Ein von Hand getippter Name wirkt ebenso, wenn es das Konto gibt; ein unbekannter Name bleibt gewöhnlicher Text. In einem **privaten Raum** lassen sich nur Mitglieder erwähnen. Höchstens 20 Personen je Nachricht. Eine **Bearbeitung** kann niemanden nachträglich erwähnen.
 - **Dateien anhängen:** Neben dem Eingabefeld steht **+** („Datei anhängen“). Du kannst auch Dateien in das Feld **hineinziehen** oder ein Bild aus der Zwischenablage **einfügen**. Jede Datei wird sofort hochgeladen (Fortschrittsbalken), steht dann mit **bereit** unter dem Feld und geht mit der nächsten Nachricht hinaus. **Entfernen** nimmt eine Datei wieder weg. Eine Nachricht darf **nur aus Dateien** bestehen. Höchstens **25 MB** je Datei (26 214 400 Bytes) und **10 Dateien** je Nachricht; eine zu große oder leere Datei wird abgelehnt, **bevor** etwas hochgeladen wird, mit einer verständlichen Meldung. Solange eine Datei noch hochgeladen wird, lässt sich nicht senden. Dateien gibt es nur im Hauptfeld, nicht in Antworten im Faden.
 - **Dateien ansehen:** Bilder (PNG, JPEG, GIF, WebP) erscheinen unter der Nachricht als Vorschau; ein Klick öffnet sie in voller Größe in einem neuen Tab. Alle anderen Dateien erscheinen mit Name und Größe und **Herunterladen**. **HTML- und SVG-Dateien werden nie angezeigt, sondern nur heruntergeladen**, weil sie Skripte enthalten können (Browser-Test mit einer HTML-Datei und einem Dateinamen voller HTML). Der Dateiname wird immer als Text gezeigt. Löscht der Verfasser die Nachricht, ist die Datei auf dem Server weg: Ein schon geholter Link liefert nichts mehr (Browser-Test: 404). Bei den anderen im Raum ersetzt „Diese Nachricht wurde gelöscht.“ die Nachricht samt Bild sofort (Browser-Test). Wer die Datei schon heruntergeladen hat, behält sie.
-- **Anwesenheit:** Bei jeder **Direktnachricht** (in der Liste und über dem Raum) steht ein Punkt: gefüllt grün heißt **online**, ein leerer Ring **offline**; Bildschirmleser lesen „online“ oder „offline“. Online ist, wer mindestens einen Tab oder ein Gerät offen hat. Schließt jemand den Tab hart, steht er bei dir nach wenigen Sekunden auf offline (im Browser-Test **3,3 Sekunden**; der Plan erlaubt höchstens 15). Hat jemand zwei Tabs offen, bleibt er online, bis der letzte zu ist. **Du kannst dich nicht unsichtbar machen.** Eine Mitgliederliste mit Anwesenheit gibt es noch nicht.
+- **Anwesenheit:** Bei jeder **Direktnachricht** (in der Kanalliste und über dem Raum) und in der **Mitgliederliste** eines Raums steht ein Punkt: gefüllt grün heißt **online**, ein leerer Ring **offline**; Bildschirmleser lesen „online“ oder „offline“. Die Mitgliederliste rechts neben einem Raum gruppiert die Konten, die ihn lesen dürfen, nach **Online** und **Offline**. Online ist, wer mindestens einen Tab oder ein Gerät offen hat. Schließt jemand den Tab hart, steht er bei dir nach wenigen Sekunden auf offline (im Browser-Test **3,3 Sekunden**; der Plan erlaubt höchstens 15). Hat jemand zwei Tabs offen, bleibt er online, bis der letzte zu ist. **Du kannst dich nicht unsichtbar machen.**
 - **Hinweis:** Über jedem Raum steht, dass die Nachrichten **nicht Ende-zu-Ende verschlüsselt** sind und der Betreiber sie technisch lesen kann.
 
 ### Ein Sprachgespräch führen
@@ -81,11 +94,11 @@ Ruft dich jemand an, während du selbst gerade bei ihm anklingelst, gilt das als
 
 ### Räume anlegen und Mitglieder verwalten (nur Besitzer)
 
-Auf der Startseite legst du mit **Raum anlegen** einen Raum an (Name 1 bis 64 Zeichen, offen oder privat). Wer einen privaten Raum anlegt, ist dessen Mitglied. In einem privaten Raum steht **Mitglieder verwalten**: Benutzername eingeben und **Hinzufügen** oder **Entfernen**. Das wirkt sofort: Ein entfernter Nutzer verliert in seinem offenen Fenster den Zugriff und bekommt nichts Neues mehr. **Ein Besitzer ist nicht automatisch Mitglied privater Räume**, die er nicht selbst angelegt hat; er muss sich eintragen, um dort zu lesen.
+Mit dem **„+“ neben der Kategorie „Räume“** in der Kanalliste (nur Besitzer) öffnest du den Dialog **Raum anlegen** (Name 1 bis 64 Zeichen, offen oder privat). Wer einen privaten Raum anlegt, ist dessen Mitglied. In einem privaten Raum steht **Mitglieder verwalten**: Benutzername eingeben und **Hinzufügen** oder **Entfernen**. Das wirkt sofort: Ein entfernter Nutzer verliert in seinem offenen Fenster den Zugriff und bekommt nichts Neues mehr. **Ein Besitzer ist nicht automatisch Mitglied privater Räume**, die er nicht selbst angelegt hat; er muss sich eintragen, um dort zu lesen.
 
 ### Geräte ansehen und abmelden
 
-Unter **Geräte** siehst du alle Geräte, auf denen du angemeldet bist, mit Anmelde- und letzter Aktivitätszeit. Das aktuelle Gerät ist mit „dieses Gerät“ markiert.
+Im Menü der Nutzerleiste (Zahnrad) unter **Geräte** siehst du alle Geräte, auf denen du angemeldet bist, mit Anmelde- und letzter Aktivitätszeit. Das aktuelle Gerät ist mit „dieses Gerät“ markiert.
 
 - **Abmelden** bei einem anderen Gerät beendet dessen Anmeldung **sofort**; das Gerät muss sich neu anmelden.
 - **Hier abmelden** beendet die Anmeldung auf dem Gerät, an dem du sitzt, und führt zur Anmeldeseite.
@@ -94,17 +107,26 @@ Kennst du ein Gerät nicht, melde es ab und ändere danach dein Passwort.
 
 ### Passwort ändern
 
-Unter **Passwort**: aktuelles Passwort, neues Passwort, Wiederholung. Bei Erfolg erscheint „Dein Passwort wurde geändert.“ **Alle anderen Geräte werden abgemeldet**, das aktuelle bleibt angemeldet. Ein falsches aktuelles Passwort wird am Feld gemeldet; dann ändert sich nichts.
+Im Menü der Nutzerleiste unter **Passwort**: aktuelles Passwort, neues Passwort, Wiederholung. Bei Erfolg erscheint „Dein Passwort wurde geändert.“ **Alle anderen Geräte werden abgemeldet**, das aktuelle bleibt angemeldet. Ein falsches aktuelles Passwort wird am Feld gemeldet; dann ändert sich nichts.
 
 Hast du dein Passwort vergessen, kann der Betreiber ein neues setzen ([Server betreiben](Server-betreiben)); dabei werden alle deine Geräte abgemeldet. Eine Funktion „Passwort per E-Mail zurücksetzen“ gibt es nicht.
 
 ### Einladungen erstellen (nur Besitzer)
 
-Unter **Einladungen** legst du fest, **wie oft** die Einladung verwendbar ist, **wie viele Tage** sie gilt und optional eine **Notiz** (nur für dich sichtbar). Nach **Einladung erstellen** erscheint der Einladungslink **genau einmal**; kopiere ihn sofort. Der Server speichert nur einen Hash, deshalb lässt sich der Link später nicht mehr anzeigen. In der Liste siehst du den Zustand jeder Einladung (offen, verbraucht, abgelaufen, zurückgezogen). **Zurückziehen** macht eine offene Einladung unbrauchbar; schon angelegte Konten bleiben bestehen. Mitglieder (keine Besitzer) sehen diesen Menüpunkt nicht und werden beim Aufruf der Seite abgewiesen („Kein Zugriff“).
+Im Menü der Nutzerleiste unter **Einladungen** legst du fest, **wie oft** die Einladung verwendbar ist, **wie viele Tage** sie gilt und optional eine **Notiz** (nur für dich sichtbar). Nach **Einladung erstellen** erscheint der Einladungslink **genau einmal**; kopiere ihn sofort. Der Server speichert nur einen Hash, deshalb lässt sich der Link später nicht mehr anzeigen. In der Liste siehst du den Zustand jeder Einladung (offen, verbraucht, abgelaufen, zurückgezogen). **Zurückziehen** macht eine offene Einladung unbrauchbar; schon angelegte Konten bleiben bestehen. Mitglieder (keine Besitzer) sehen diesen Menüpunkt nicht und werden beim Aufruf der Seite abgewiesen („Kein Zugriff“).
 
 ### Noch nicht gebaut (geplant)
 
-Töne und Systembenachrichtigungen für Neues (auch kein Klingelton beim Anruf); Sprachkanäle, Kamera, Gruppenanrufe (M3); Bildschirmfreigabe und Markierungen (M4); gemeinsamer Editor (M5). Der Stand je Funktion steht in der Funktionsmatrix des [Entwicklungsplans](https://github.com/hydrahive/shipit-connect/blob/main/docs/plan/entwicklungsplan.md).
+Töne und Systembenachrichtigungen für Neues (auch kein Klingelton beim Anruf); Sprachkanäle, Kamera, Gruppenanrufe (M3); Bildschirmfreigabe und Markierungen (M4); gemeinsamer Editor (M5). Der Stand je Funktion steht in der Funktionsmatrix des [Entwicklungsplans](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md).
+
+### Vorschau geplanter Funktionen
+
+Seit dieser Version zeigt der Client einen Teil der oben genannten, noch nicht gebauten Funktionen zusätzlich **direkt in der Kanal- und Server-Leiste**, damit du dir vorstellen kannst, wohin sich die Bedienung entwickelt — genau wie in der vom Auftraggeber abgenommenen Vorschau (Discord/TeamSpeak-Stil). Das ist **keine Attrappe**: Es gibt keine Live-Daten, keine erfundenen Teilnehmer und keinen Weg, in die Funktion hineinzuklicken.
+
+- **Was erscheint:** In der Kanalliste zusätzlich zu deinen echten Räumen und Direktnachrichten die Einträge „hilfe (Forum)“ (M4), die Kategorie **Sprache** mit „Hilfe“ und „Lounge“ (M3), die Kategorie **Zusammenarbeit** mit „Bildschirm teilen“ (M4), „Gemeinsamer Editor“ (M5) und „Fernhilfe“ (M6), sowie die Kategorie **Verwaltung** mit „Moderation & Bots“ (M4). In der Server-Leiste zusätzlich eine zweite, gedämpfte Server-Kachel und eine Kachel zum Anschließen eines weiteren Servers (beide M7, mehrere Serverkonten in einem Client). Föderation („gemeinsame Räume über Servergrenzen“, früher M8) ist **gestrichen** und erscheint nicht.
+- **Darstellung:** Alle geplanten Einträge sind **gedämpft** (blasser, entsättigt) und tragen ein **Meilenstein-Schild** (z. B. „M3“). Ein Klick öffnet nichts und führt nirgendwohin; er zeigt nur einen kurzen Hinweis wie „Kommt mit Meilenstein M3 (Sprachkanäle, Push-to-Talk, Konferenz). Noch nicht gebaut.“
+- **Ausschalten:** Im Menü der Nutzerleiste (Zahnrad) schaltet **Geplante Funktionen anzeigen** die Vorschau für dich ein oder aus. Voreinstellung ist **an**; deine Wahl merkt sich dieser Browser (lokal, nicht auf dem Server).
+- **Woher die Liste kommt:** Es ist eine feste Liste im Client (Kategorie, Name, Symbol, Meilenstein, Kurztext), keine Abfrage beim Server und keine Verbindung zu echten Daten.
 
 ## Einstellungen
 
@@ -112,8 +134,8 @@ Der Web-Client hat in dieser Version **keine Einstellungsseite**. Das **Mikrofon
 
 ## Berechtigungen und Datenschutz
 
-- **Nicht Ende-zu-Ende verschlüsselt:** Die Fußzeile jeder Seite sagt es: Der Betreiber dieses Servers kann Inhalte technisch lesen. Ende-zu-Ende folgt mit M2. Im Browser vertraust du außerdem dem Betreiber, dass er ehrlichen Client-Code ausliefert.
-- **Anmeldung:** Der Browser bekommt ein Cookie, das für Skripte der Seite **nicht lesbar** ist (`HttpOnly`, im Test geprüft: `document.cookie` ist leer), nur über `https` gesendet wird und nicht an fremde Seiten mitgeschickt wird (`SameSite=Strict`). Es gilt standardmäßig 30 Tage (`SHIPIT_SESSION_DAYS`).
+- **Nicht Ende-zu-Ende verschlüsselt:** Der Hinweis steht in jedem Raum über der Eingabe und während eines Gesprächs in der Anrufleiste: Der Betreiber dieses Servers kann Inhalte technisch lesen. Ende-zu-Ende folgt mit M2. Im Browser vertraust du außerdem dem Betreiber, dass er ehrlichen Client-Code ausliefert.
+- **Anmeldung:** Der Browser bekommt ein Cookie, das für Skripte der Seite **nicht lesbar** ist (`HttpOnly`, im Test geprüft: `document.cookie` ist leer), nur über `https` gesendet wird und nicht an fremde Seiten mitgeschickt wird (`SameSite=Strict`). Es gilt standardmäßig 30 Tage (`SPEAKEASY_SESSION_DAYS`).
 - **Was der Server speichert:** dein Passwort nur als Argon2id-Hash, Anmelde- und Einladungscodes nur als SHA-256-Hash. Ein Abzug der Datenbank enthält keine nutzbaren Codes. **Nachrichten stehen im Klartext in der Datenbank.** Löschst du eine Nachricht, entfernt der Server ihren Text und den aller Bearbeitungen aus der Datenbank (am laufenden Server geprüft); Datenbanksicherungen von vorher behalten ihn. Jede Nachricht trägt die Signatur des Servers; sie macht nachträgliche Änderungen an gespeicherten Nachrichten sichtbar (Näheres im [Protokoll](Konzepte-Protokoll-und-Schnittstellen-im-Ueberblick)). Zu jedem Gerät speichert er einen Namen wie „Chrome auf Linux“ (aus der Browserkennung geraten) und die Zeiten.
 - **Schutz der Seite:** Der Server sendet strenge Sicherheits-Kopfzeilen (u. a. Content-Security-Policy ohne eingebettete Skripte, keine Einbettung in fremde Seiten). Im Browser-Test gab es keine Verstöße.
 - **Dateien:** Eine Datei kann jeder lesen, der den Raum lesen darf, und nur solange er das darf. Der Server prüft das bei **jedem** Abruf neu; wer aus einem privaten Raum entfernt wurde, bekommt auch mit einem schon geholten Link nichts mehr. Dateien liegen **unverschlüsselt** auf dem Server, der Betreiber kann sie lesen. Der Server prüft Dateien **nicht auf Schadsoftware**; öffne heruntergeladene Dateien mit Vorsicht.
@@ -177,4 +199,4 @@ Der Web-Client hat in dieser Version **keine Einstellungsseite**. Das **Mikrofon
 
 ## Änderungen
 
-Noch keine Version veröffentlicht. Der Stand steht im [Änderungsprotokoll](https://github.com/hydrahive/shipit-connect/blob/main/CHANGELOG.md).
+Noch keine Version veröffentlicht. Der Stand steht im [Änderungsprotokoll](https://github.com/hydrahive/openspeakeasy/blob/main/CHANGELOG.md).
