@@ -32,6 +32,7 @@
 - [Abhängigkeiten von Dritten (T15)](Entwicklung-Abhaengigkeiten-von-Dritten-T15)
 - [Abnahmematrix Meilenstein M1 (T1 bis T18)](Entwicklung-Abnahmematrix-Meilenstein-M1-T1-bis-T18)
 - [Adressregel – keine festen Adressen im Code](Entwicklung-Adressregel-keine-festen-Adressen-im-Code)
+- ["Vertrag M2, Scheibe 1: Geräte- und Kontoschlüssel, KeyPackages, Geräteliste"](Entwicklung-Vertrag-M2-Scheibe-1-Geraete-und-Kontoschluessel-KeyPackages-Geraeteliste)
 - [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
 
 **Entscheidungen**
@@ -52,3 +53,4 @@
 - [ADR 0013: Keine Föderation](ADR-0013-Keine-Foederation)
 - ["ADR 0014: Erweiterungsmodule (Entwurf)"](ADR-0014-Erweiterungsmodule-Entwurf)
 - ["ADR 0015: Name OpenSpeakeasy"](ADR-0015-Name-OpenSpeakeasy)
+- ["ADR 0016: Gruppenverschlüsselung: MLS mit ts-mls"](ADR-0016-Gruppenverschluesselung-MLS-mit-ts-mls)

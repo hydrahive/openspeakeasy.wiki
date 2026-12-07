@@ -22,5 +22,6 @@ Jede wichtige Entscheidung bekommt eine kurze Seite mit Datum, Begründung und F
 | [0013](ADR-0013-Keine-Foederation) | Keine Föderation | 2026-12-06 |
 | [0014](ADR-0014-Erweiterungsmodule-Entwurf) | Erweiterungsmodule (Entwurf) | 2026-12-06 |
 | [0015](ADR-0015-Name-OpenSpeakeasy) | Name OpenSpeakeasy | 2026-12-06 |
+| [0016](ADR-0016-Gruppenverschluesselung-MLS-mit-ts-mls) | Gruppenverschlüsselung: MLS mit ts-mls | 2026-12-07 |
 
 Neue Entscheidung: Datei `NNNN-kurztitel.md` anlegen und hier eintragen.
