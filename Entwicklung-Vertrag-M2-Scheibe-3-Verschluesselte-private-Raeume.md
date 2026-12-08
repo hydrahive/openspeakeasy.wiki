@@ -1,11 +1,11 @@
 <!-- wiki-sync: erzeugt aus docs/entwicklung/m2-s3-vertrag.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/entwicklung/m2-s3-vertrag.md` im Repository erzeugt (Stand: entwurf). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/entwicklung/m2-s3-vertrag.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-08). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Vertrag M2, Scheibe 3: Verschlüsselte private Räume
 
-> **Status: Entwurf** – Vertrag vor dem Bau; noch nichts davon ist implementiert. Nach Buddy-Prüfung ergänzt:
-> Quittung nur auf echte Entfernungen und sichtbar im Commit-Ereignis, Sendesperre im Client, Gründung nur mit
-> Gerät.
+> **Status: Umgesetzt** – Backend, Frontend-Krypto (Teil A/B) und Oberfläche sind gebaut und gegen den
+> echten Server abgenommen (Abschnitt 6, Playwright `zz-m2-raum-verschluesselt.spec.ts`). Handbuch:
+> [docs/manual/clients/web.md](Clients-Web-Client-Desktopbrowser#verschlüsselte-private-räume).
 
 Grundlage: [ADR 0016](ADR-0016-Gruppenverschluesselung-MLS-mit-ts-mls), [Vertrag M2 Scheibe 1](Entwicklung-Vertrag-M2-Scheibe-1-Geraete-und-Kontoschluessel-KeyPackages-Geraeteliste)
 (Geräte, KeyPackages), [Vertrag M2 Scheibe 2](Entwicklung-Vertrag-M2-Scheibe-2-Verschluesselte-Direktnachrichten) (Epochen, Commits, Welcomes, Durchsetzung
@@ -177,6 +177,56 @@ Server:**
   Abschnitt 7, hier mit zwei Nachrichten statt einer).
 - E1 Schritt 2 (A erstellt, lädt B/C ein) und Schritt 8, erster Teil (ein Dritter, der nicht Mitglied des
   Raums ist, bekommt `403`) sind mit diesem Spec abgedeckt.
+
+## Abnahme-Ergebnis (Scheibe 3, Teil ABSCHLUSS)
+
+Playwright `clients/web/e2e/zz-m2-raum-verschluesselt.spec.ts`, drei echte Browserprofile (A Besitzer, B,
+C) plus zwei weitere Konten (D: Nichtmitglied, E/F: Gegenprobe) gegen den echten Server (Chromium, lokal,
+Muster `m2-dm-verschluesselt.spec.ts`). Eigener Dateiname mit `zz-` Präfix, damit das Spec alphabetisch
+NACH `raeume.spec.ts` läuft (das erwartet beim ersten Test einen Server ohne Räume).
+
+- **(a) Anlegen + Mitglieder:** A legt über den Schalter „Ende-zu-Ende verschlüsselt“ im Dialog „Raum
+  anlegen“ einen privaten verschlüsselten Raum an (Schloss sichtbar), trägt B und C über „Mitglieder
+  verwalten“ ein.
+- **(b) Senden/Empfangen:** A schreibt „geheimer Text 4711“; B liest ihn entschlüsselt nach **~150 ms**, C
+  nach **~55 ms** (beide < 2 s, Vertrag Abschnitt 6).
+- **(c) Entfernen:** A entfernt C über „Mitglieder verwalten“. Die Systemzeile „raum3c wurde entfernt.“
+  erscheint bei A und bei B (letzteres über die normale Ereigniskette, ohne Neuladen). A schreibt „nach
+  dem Entfernen 0815“; B liest sie; C sieht sie **nicht** — weder als Text auf der Seite noch als Rahmen im
+  WebSocket-Verkehr (`page.on("websocket")`/`framereceived`, auf das Vorkommen des Nachrichtentexts
+  geprüft).
+- **(d) DB-Prüfung:** `pg_dump` des Testschemas nach dem Testlauf enthält weder „geheimer Text 4711“ noch
+  „nach dem Entfernen 0815“ noch „nach Bs Austritt 2206“ (Fall f); Gegenprobe im selben Testlauf (Klartext-
+  DM mit eigenem Marker, Geräteregistrierung per `route.abort` blockiert, wie im S2-Spec) steht im Dump.
+- **(e) Nichtmitglied:** Konto D (nie Mitglied des Raums) bekommt `GET /api/v1/rooms/{room}/events` über
+  die eigene Sitzung mit `403` beantwortet; die Antwort enthält den Klartext nicht.
+- **(f) Austritt:** B verlässt den Raum über „Raum verlassen“ (mit Bestätigung); die Raumliste zeigt ihn
+  danach nicht mehr (nach einem Neuladen — die Sidebar-Raumliste lädt nur bei neuen Ungelesen-Zählern
+  automatisch nach, nicht bei einer reinen Mitgliedschaftsänderung, siehe Fund unten). A schreibt danach;
+  B bekommt beim erneuten Öffnen „Raum nicht verfügbar“ und sieht die Nachricht nicht.
+
+**Beim Bau des Abnahme-Specs gefunden, nicht behoben (kein Krypto-/Sicherheitsfehler, nur eine
+Testerwartung):** Die Sidebar-Raumliste (`useRoomsState`, `pages/rooms/shared.tsx`) aktualisiert sich nur,
+wenn ein neuer Ungelesen-Zähler eintrifft, nicht automatisch nach einer reinen Mitgliedschaftsänderung ohne
+neue Nachricht — nach einem Austritt bleibt der verlassene Raum bis zum nächsten Neuladen oder einer neuen
+Nachricht in der eigenen Liste sichtbar (der Zugriff selbst ist sofort weg, nur die Liste hinkt nach). Das
+Spec reagiert mit einem `reload()`, wie `raeume.spec.ts` es bei ähnlichen Fällen auch tut; eine
+automatische Aktualisierung der Raumliste bei `room.member.v1`/Austritt ist für eine spätere Scheibe
+vorzumerken, kein S3-Blocker.
+
+Bestehende Browsertests bleiben grün (komplette Suite, 60 Specs). Ein früher gemeldetes `ENOBUFS` beim
+`pg_dump`-Aufruf war kein Ressourcenproblem, sondern der 1-MB-Standardpuffer von `execFileSync`: Das Schema
+wächst über die ganze Suite. Behoben mit `maxBuffer`.
+
+**Bei wiederholten Abnahmeläufen (Chromium und WebKit) gefunden und behoben:**
+
+1. Ein offener verschlüsselter Raum blieb unlesbar („kein Gerät“, „Konnte nicht entschlüsselt werden“),
+   wenn das Welcome erst nach dem Öffnen ankam. RoomView holt Welcomes jetzt beim Öffnen selbst ab und lädt
+   den Raum nach einem neuen Beitritt neu; Welcome-Abholungen laufen nacheinander.
+2. Wer direkt nach dem Hinzufügen schrieb, verschlüsselte für eine Gruppe ohne die neuen Mitglieder. Jetzt
+   nimmt `sendEncrypted` fehlende Hinzugefügte vorher auf (keine Sperre; scheitert es, wird trotzdem gesendet).
+3. Gleichzeitige `healRoom`-Aufrufe desselben Geräts committeten gegeneinander (409-Kaskade, einmal
+   „HPKE seal failed“). `healRoom` läuft je Raum nacheinander.
 
 ## 7. Schnitt in Aufträge
 
