@@ -35,6 +35,7 @@
 - [Gegen einen entfernten Server entwickeln](Entwicklung-Gegen-einen-entfernten-Server-entwickeln)
 - ["Vertrag M2, Scheibe 1: Geräte- und Kontoschlüssel, KeyPackages, Geräteliste"](Entwicklung-Vertrag-M2-Scheibe-1-Geraete-und-Kontoschluessel-KeyPackages-Geraeteliste)
 - ["Vertrag M2, Scheibe 2: Verschlüsselte Direktnachrichten"](Entwicklung-Vertrag-M2-Scheibe-2-Verschluesselte-Direktnachrichten)
+- ["Vertrag M2, Scheibe 3: Verschlüsselte private Räume"](Entwicklung-Vertrag-M2-Scheibe-3-Verschluesselte-private-Raeume)
 - [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
 
 **Entscheidungen**
