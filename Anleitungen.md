@@ -8,6 +8,7 @@ Aufgabenorientierte Anleitungen, Schritt für Schritt.
 | Anleitung | Stand |
 |---|---|
 | [Loslegen – Server, Apps und Updates](Anleitungen-Loslegen-Server-Apps-und-Updates): Downloads, Desktop-App unter Windows und Linux installieren, Server einrichten und aktualisieren | aktuell |
+| [Agenten anbinden (API)](Anleitungen-Agenten-anbinden-API): Agent und Schlüssel anlegen, mit Bearer-Schlüssel lesen und schreiben, Beispiel-Agent | aktuell |
 
 Weitere Anleitungen entstehen mit den Funktionen, die sie beschreiben. Vorgesehen, in der Reihenfolge der Meilensteine:
 

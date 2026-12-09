@@ -26,6 +26,7 @@
 **Anleitungen**
 
 - [Anleitungen](Anleitungen)
+- [Agenten anbinden (API)](Anleitungen-Agenten-anbinden-API)
 - [Loslegen – Server, Apps und Updates](Anleitungen-Loslegen-Server-Apps-und-Updates)
 
 **Für Mitwirkende**
