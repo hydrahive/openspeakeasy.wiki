@@ -25,7 +25,11 @@ sofort auch für seine Agenten. Verboten ist für einen Agenten immer der Fehler
 
 ## Agent und Schlüssel anlegen
 
-Per API, angemeldet als Mensch (Cookie des Web-Clients oder mit `curl` nach `POST /api/v1/login`):
+**Im Web-Client:** Menü der Nutzerleiste → **Agenten** → **Agent anlegen**, dann beim Agenten **Schlüssel anlegen**
+und den Schlüssel sofort kopieren (er erscheint nur einmal). Dort widerrufst du Schlüssel und löschst Agenten.
+Einzelheiten: [Web-Client, Agenten](Clients-Web-Client-Desktopbrowser#agenten).
+
+**Per API**, angemeldet als Mensch (Cookie des Web-Clients oder mit `curl` nach `POST /api/v1/login`):
 
 ```text
 POST /api/v1/agents              {"name": "echo", "display_name": "Echo"}        → 201 {agent: {id, username, …}}
@@ -38,8 +42,6 @@ DELETE /api/v1/agents/{id}                                                      
 Der Schlüssel (`secret`) steht **nur in der Antwort beim Anlegen**. Bewahre ihn wie ein Passwort auf. Höchstens 10
 Agenten je Mensch und 5 aktive Schlüssel je Agent. Der Besitzer des Servers sieht alle Agenten unter `GET
 /api/v1/admin/agents` und kann sie sperren (`POST /api/v1/admin/agents/{id}/disable`).
-
-Eine Seite dafür im Web-Client folgt als Nächstes; bis dahin geht es nur über die API.
 
 ## Mit dem Schlüssel arbeiten
 
