@@ -26,6 +26,7 @@
 **Anleitungen**
 
 - [Anleitungen](Anleitungen)
+- [Loslegen – Server, Apps und Updates](Anleitungen-Loslegen-Server-Apps-und-Updates)
 
 **Für Mitwirkende**
 

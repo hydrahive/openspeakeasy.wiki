@@ -1,11 +1,15 @@
 <!-- wiki-sync: erzeugt aus docs/manual/anleitungen/README.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/manual/anleitungen/README.md` im Repository erzeugt (Stand: geplant). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/manual/anleitungen/README.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-09). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Anleitungen
 
-> **Status: geplant** – Aufgabenorientierte Anleitungen entstehen mit den Funktionen, die sie beschreiben. Es gibt noch keine Software, die man bedienen könnte.
+Aufgabenorientierte Anleitungen, Schritt für Schritt.
 
-Vorgesehene Anleitungen, in der Reihenfolge der Meilensteine:
+| Anleitung | Stand |
+|---|---|
+| [Loslegen – Server, Apps und Updates](Anleitungen-Loslegen-Server-Apps-und-Updates): Downloads, Desktop-App unter Windows und Linux installieren, Server einrichten und aktualisieren | aktuell |
+
+Weitere Anleitungen entstehen mit den Funktionen, die sie beschreiben. Vorgesehen, in der Reihenfolge der Meilensteine:
 
 | Anleitung | Voraussetzung | Meilenstein |
 |---|---|---|

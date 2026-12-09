@@ -1,11 +1,14 @@
 <!-- wiki-sync: erzeugt aus docs/manual/README.md (nicht von Hand ändern) -->
-> Diese Seite wird automatisch aus `docs/manual/README.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-05). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+> Diese Seite wird automatisch aus `docs/manual/README.md` im Repository erzeugt (Stand: aktuell, geprüft am 2026-12-09). Änderungen bitte dort vornehmen; Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 
 # Handbuch OpenSpeakeasy
 
-OpenSpeakeasy ist ein selbst gehostetes Kommunikationssystem, das mehrere Teams auf eigenen Servern installieren können. Jeder Server ist ein **Knoten** mit eigenen Konten, Räumen und Daten. Menschen nutzen ihn im Web (Desktop- und Mobil-Clients sind geplant); Agenten sollen ihn über eine API und MCP benutzen (**geplant**, Entwurf: [ADR 0012](ADR-0012-Knoten-Agenten-und-Verzeichnis-Entwurf)). Funktionen: Text, Sprache und später Video, Bildschirmfreigabe, gemeinsamer Editor und Fernhilfe. Jeder Betreiber hostet seinen eigenen Server; Server teilen keine Räume ([ADR 0013](ADR-0013-Keine-Foederation)), ein Client verbindet sich aber mit mehreren Servern (geplant, M7).
+> **Neu hier?** → **[Loslegen – Server, Apps und Updates](Anleitungen-Loslegen-Server-Apps-und-Updates)**: wo es die Desktop-App für
+> Windows und Linux gibt, wie man sie installiert, wie man einen Server aufsetzt und aktuell hält.
 
-> **Wo steht das Projekt?** Es ist im Aufbau (Meilenstein M1, noch nicht abgenommen: [Abnahmematrix](Entwicklung-Abnahmematrix-Meilenstein-M1-T1-bis-T18)). Heute gibt es einen Server (Knoten) mit Konten, Einladungen, Anmeldung, Räumen, Textnachrichten in Echtzeit, Direktnachrichten, Anhängen, Anwesenheit, Sicherung und einem **privaten Sprachgespräch** zwischen zwei Nutzern, dazu einen **Web-Client**. Das alles ist auf **einem Rechner** im Test belegt; ein Gespräch aus zwei getrennten Netzen und der Betrieb auf einem fremden Rechner sind **nicht** belegt. **Noch nicht gebaut** sind der Installationsassistent, Desktop- und Mobil-Clients, der Agenten-Zugang, MCP und der Austausch zwischen Knoten. Jede Seite trägt im Kopf ihren Stand; Seiten über Nichtvorhandenes sind als **geplant** gekennzeichnet. Der Gesamtfahrplan steht im [Entwicklungsplan](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md).
+OpenSpeakeasy ist ein selbst gehostetes Kommunikationssystem, das mehrere Teams auf eigenen Servern installieren können. Jeder Server ist ein **Knoten** mit eigenen Konten, Räumen und Daten. Menschen nutzen ihn im Browser oder in der Desktop-App für Windows und Linux (Handy-Apps sind geplant); Agenten sollen ihn über eine API und MCP benutzen (**geplant**, Entwurf: [ADR 0012](ADR-0012-Knoten-Agenten-und-Verzeichnis-Entwurf)). Jeder Betreiber hostet seinen eigenen Server; Server teilen keine Räume ([ADR 0013](ADR-0013-Keine-Foederation)), ein Client verbindet sich aber mit mehreren Servern (geplant, M7).
+
+> **Wo steht das Projekt?** Es ist im Aufbau und erst als Vorabversion verfügbar. **Gebaut** sind: Server mit Einrichtungsassistent und Installationsskript, Konten und Einladungen, Räume und Textnachrichten in Echtzeit, Direktnachrichten (meist Ende-zu-Ende verschlüsselt), verschlüsselte private Räume, mehrere Geräte je Konto, Anhänge, Anwesenheit, Hinweise bei neuen Nachrichten, **Sprachgespräche zu zweit** und **offene Sprachkanäle** mit Push-to-Talk, dazu Web-Client und Desktop-App. Geprüft ist das mit automatischen Tests auf **einem Rechner**; Gespräche aus getrennten Netzen und der Betrieb bei fremden Betreibern sind **nicht** systematisch belegt. **Noch nicht gebaut:** Kamera, Bildschirmfreigabe, Editor, Fernhilfe, Handy-Apps, macOS-App, Agenten-Zugang und MCP. Jede Seite trägt im Kopf ihren Stand; Seiten über Nichtvorhandenes sind als **geplant** gekennzeichnet. Der Gesamtfahrplan steht im [Entwicklungsplan](https://github.com/hydrahive/openspeakeasy/blob/main/docs/plan/entwicklungsplan.md).
 
 ## Ich betreibe einen Server
 
@@ -20,14 +23,14 @@ OpenSpeakeasy ist ein selbst gehostetes Kommunikationssystem, das mehrere Teams 
 
 | Client | Seite | Stand |
 |---|---|---|
-| Browser (Desktop) | [Web-Client](Clients-Web-Client-Desktopbrowser) | aktuell (Konten; Nachrichten und Anrufe noch nicht gebaut) |
-| Windows, Linux, macOS | [Desktop-Client](Clients-Desktop-Client-Windows-Linux) | geplant (M6) |
+| Browser (Desktop) | [Web-Client](Clients-Web-Client-Desktopbrowser) | aktuell (Nachrichten, Direktnachrichten, Anrufe, Sprachkanäle, Hinweise) |
+| Windows, Linux | [Desktop-Client](Clients-Desktop-Client-Windows-Linux) | aktuell (erste Version, unsigniert; macOS geplant) |
 | Android, iPhone | [Mobile Clients](Clients-Mobile-Clients-Android-iPhone) | geplant (M9) |
 | Hilfe für fremde Rechner | [Fernhilfe-Helfer](Clients-Fernhilfe-Helfer) | geplant (M6) |
 
 ## Aufgaben (Schritt für Schritt)
 
-Hier entstehen Anleitungen, sobald die Funktionen existieren, zum Beispiel „Jemandem bei einem Fehler helfen“ oder „Eine Fernhilfesitzung beenden“. Siehe [Anleitungen](Anleitungen).
+[Loslegen – Server, Apps und Updates](Anleitungen-Loslegen-Server-Apps-und-Updates). Weitere Anleitungen entstehen mit den Funktionen, siehe [Anleitungen](Anleitungen).
 
 ## Wie das System gedacht ist
 
