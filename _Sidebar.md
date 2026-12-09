@@ -37,6 +37,7 @@
 - ["Vertrag M2, Scheibe 2: Verschlüsselte Direktnachrichten"](Entwicklung-Vertrag-M2-Scheibe-2-Verschluesselte-Direktnachrichten)
 - ["Vertrag M2, Scheibe 3: Verschlüsselte private Räume"](Entwicklung-Vertrag-M2-Scheibe-3-Verschluesselte-private-Raeume)
 - ["Vertrag M2, Scheibe 6 (Kern): Mehrere Geräte je Konto"](Entwicklung-Vertrag-M2-Scheibe-6-Kern-Mehrere-Geraete-je-Konto)
+- ["Vertrag M3, Scheibe 1: Offene Sprachkanäle mit Push-to-Talk und Sprachaktivierung"](Entwicklung-Vertrag-M3-Scheibe-1-Offene-Sprachkanaele-mit-Push-to-Talk-und-Sprachaktivierung)
 - [Wie das Handbuch gepflegt wird](Entwicklung-Wie-das-Handbuch-gepflegt-wird)
 
 **Entscheidungen**
