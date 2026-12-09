@@ -13,7 +13,7 @@
 
 **Clients**
 
-- [Desktop-Client (Windows, Linux, macOS)](Clients-Desktop-Client-Windows-Linux-macOS)
+- [Desktop-Client (Windows, Linux)](Clients-Desktop-Client-Windows-Linux)
 - [Fernhilfe-Helfer](Clients-Fernhilfe-Helfer)
 - [Mobile Clients (Android, iPhone)](Clients-Mobile-Clients-Android-iPhone)
 - [Web-Client (Desktopbrowser)](Clients-Web-Client-Desktopbrowser)

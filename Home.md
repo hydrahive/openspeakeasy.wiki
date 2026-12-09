@@ -21,7 +21,7 @@ OpenSpeakeasy ist ein selbst gehostetes Kommunikationssystem, das mehrere Teams 
 | Client | Seite | Stand |
 |---|---|---|
 | Browser (Desktop) | [Web-Client](Clients-Web-Client-Desktopbrowser) | aktuell (Konten; Nachrichten und Anrufe noch nicht gebaut) |
-| Windows, Linux, macOS | [Desktop-Client](Clients-Desktop-Client-Windows-Linux-macOS) | geplant (M6) |
+| Windows, Linux, macOS | [Desktop-Client](Clients-Desktop-Client-Windows-Linux) | geplant (M6) |
 | Android, iPhone | [Mobile Clients](Clients-Mobile-Clients-Android-iPhone) | geplant (M9) |
 | Hilfe für fremde Rechner | [Fernhilfe-Helfer](Clients-Fernhilfe-Helfer) | geplant (M6) |
 
