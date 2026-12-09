@@ -34,6 +34,7 @@
 - [Abnahmematrix Meilenstein M1 (T1 bis T18)](Entwicklung-Abnahmematrix-Meilenstein-M1-T1-bis-T18)
 - [Adressregel – keine festen Adressen im Code](Entwicklung-Adressregel-keine-festen-Adressen-im-Code)
 - [Gegen einen entfernten Server entwickeln](Entwicklung-Gegen-einen-entfernten-Server-entwickeln)
+- ["Vertrag Agenten S1 und Sprachkanäle S2: Agenten-Zugang per API, private Sprachkanäle"](Entwicklung-Vertrag-Agenten-S1-und-Sprachkanaele-S2-Agenten-Zugang-per-API-private-Sprachkanaele)
 - ["Vertrag M2, Scheibe 1: Geräte- und Kontoschlüssel, KeyPackages, Geräteliste"](Entwicklung-Vertrag-M2-Scheibe-1-Geraete-und-Kontoschluessel-KeyPackages-Geraeteliste)
 - ["Vertrag M2, Scheibe 2: Verschlüsselte Direktnachrichten"](Entwicklung-Vertrag-M2-Scheibe-2-Verschluesselte-Direktnachrichten)
 - ["Vertrag M2, Scheibe 3: Verschlüsselte private Räume"](Entwicklung-Vertrag-M2-Scheibe-3-Verschluesselte-private-Raeume)
